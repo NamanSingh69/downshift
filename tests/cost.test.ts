@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vitest";
+import { analyse, analyseLine, cacheHitRate, monthlyCost } from "../src/engine/cost";
+import { MODELS, getModel } from "../src/engine/models";
+import { tierFor } from "../src/engine/tiers";
+import { LEVERS, QUALITIES, TASKS, type WorkloadLine } from "../src/engine/types";
+
+const line = (over: Partial<WorkloadLine> = {}): WorkloadLine => ({
+  id: "a", label: "Support bot", modelId: "gpt-6.2-sol", requestsPerMonth: 40_000, inputTokens: 3_000, outputTokens: 400,
+  task: "chat", quality: "good-enough", prefixShare: 0.8, batchShare: 0, alreadyCaching: false, alreadyBatching: false, ...over,
+});
+
+describe("current cost", () => {
+  it("multiplies tokens by the published price", () => {
+    // 40,000 x (3,000 x $2 + 400 x $10) / 1M = $400
+    expect(analyseLine(line()).currentCost).toBeCloseTo(400, 6);
+  });
+  it("counts caching and batching the user already has, so they are not sold back as savings", () => {
+    const r = analyseLine(line({ modelId: "claude-opus-5-6", quality: "frontier", batchShare: 0.5, alreadyCaching: true, alreadyBatching: true }));
+    expect(r.savings.caching).toBeLessThanOrEqual(1e-9);
+    expect(r.savings.batch).toBeLessThanOrEqual(1e-9);
+  });
+});
+
+describe("caching", () => {
+  it("does nothing when the repeated prefix is under the provider's minimum", () => {
+    const m = getModel("gpt-6.2-sol");
+    const l = line({ inputTokens: 1_000, prefixShare: 0.9 });
+    expect(monthlyCost(m, l, { requests: 40_000, caching: true, batching: false })).toBeCloseTo(
+      monthlyCost(m, l, { requests: 40_000, caching: false, batching: false }), 9);
+  });
+  it("never makes the bill higher, even when traffic is too thin to keep the cache warm", () => {
+    const m = getModel("claude-opus-5-6");
+    const l = line({ requestsPerMonth: 30 });
+    expect(cacheHitRate(30, 5)).toBeLessThan(0.01);
+    expect(monthlyCost(m, l, { requests: 30, caching: true, batching: false })).toBeCloseTo(
+      monthlyCost(m, l, { requests: 30, caching: false, batching: false }), 9);
+  });
+});
+
+describe("batch", () => {
+  it("halves the waiting share where the provider sells batch", () => {
+    const m = getModel("gpt-6.2-sol");
+    const l = line({ batchShare: 1, prefixShare: 0 });
+    expect(monthlyCost(m, l, { requests: 40_000, caching: false, batching: true })).toBeCloseTo(200, 6);
+  });
+  it("does not stack batch with caching on Groq, whose docs say the discounts do not combine", () => {
+    const m = getModel("groq/gpt-oss-120b");
+    const l = line({ batchShare: 1, inputTokens: 4_000, prefixShare: 1, outputTokens: 0 });
+    const cost = monthlyCost(m, l, { requests: 1_000_000, caching: true, batching: true });
+    expect(cost).toBeCloseTo((4_000 * 0.33 * 0.5 * 1_000_000) / 1e6, 0);
+  });
+});
+
+describe("no double counting", () => {
+  it("makes the levers add up to exactly the total saving, for every model, task and quality", () => {
+    for (const m of MODELS) for (const task of TASKS) for (const quality of QUALITIES) {
+      const r = analyseLine(line({ modelId: m.id, task, quality, batchShare: 0.4 }));
+      const sum = LEVERS.reduce((s, k) => s + r.savings[k], 0);
+      expect(sum).toBeCloseTo(r.currentCost - r.optimisedCost, 6);
+      expect(r.optimisedCost).toBeGreaterThan(0);
+      for (const k of LEVERS) expect(r.savings[k]).toBeGreaterThanOrEqual(-1e-9);
+    }
+  });
+  it("values caching on the replacement model, not on the model it just replaced", () => {
+    const l = line({ modelId: "claude-fable-5-2" });
+    const r = analyseLine(l);
+    const old = getModel("claude-fable-5-2");
+    const cachingOnOld = monthlyCost(old, l, { requests: 40_000, caching: false, batching: false }) -
+      monthlyCost(old, l, { requests: 40_000, caching: true, batching: false });
+    expect(r.recommendedModelId).not.toBe("claude-fable-5-2");
+    expect(r.savings.caching).toBeLessThan(cachingOnOld / 5);
+  });
+});
+
+describe("recommendations", () => {
+  it("never recommends a model below the tier the user asked for, or a preview model", () => {
+    const limit = { frontier: 1, "good-enough": 2, cheapest: 3 } as const;
+    for (const m of MODELS) for (const task of TASKS) for (const quality of QUALITIES) {
+      const r = analyseLine(line({ modelId: m.id, task, quality }));
+      if (r.recommendedModelId === m.id) continue;
+      expect(tierFor(r.recommendedModelId, task).tier).toBeLessThanOrEqual(limit[quality]);
+      expect(getModel(r.recommendedModelId).status).toBe("current");
+    }
+  });
+  it("needs frontier general ability, not one good benchmark, for frontier document work", () => {
+    for (const m of MODELS) for (const task of ["rag", "summarisation"] as const) {
+      if (tierFor(m.id, task).tier === 1) expect(tierFor(m.id, "chat").tier).toBe(1);
+    }
+  });
+  it("invents no savings for a setup that is already efficient", () => {
+    const report = analyse([line({ modelId: "claude-haiku-5-5", requestsPerMonth: 5_000, alreadyCaching: true })]);
+    expect(report.monthlySavings).toBeLessThan(1);
+  });
+  it("keeps the 20% commitment out of the headline", () => {
+    const r = analyse([line()]);
+    expect(r.monthlySavings).toBeCloseTo(r.currentMonthly - r.optimisedMonthly, 9);
+    expect(r.commitmentExtra).toBeCloseTo(r.optimisedMonthly * 0.2, 9);
+  });
+});
+
+describe("price data", () => {
+  it("covers six providers, each with an https source and a check date", () => {
+    expect(new Set(MODELS.map((m) => m.provider)).size).toBeGreaterThanOrEqual(6);
+    for (const m of MODELS) {
+      expect(m.source).toMatch(/^https:\/\//);
+      expect(m.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (m.cache) expect(m.cache.read).toBeLessThan(m.input);
+    }
+  });
+});

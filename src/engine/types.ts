@@ -1,0 +1,74 @@
+export const TASKS = ["chat", "classification", "summarisation", "code", "rag", "agentic"] as const;
+export type Task = (typeof TASKS)[number];
+
+export const QUALITIES = ["frontier", "good-enough", "cheapest"] as const;
+export type Quality = (typeof QUALITIES)[number];
+
+/** 1 = frontier, 2 = strong, 3 = basic, 4 = not suitable for this task. */
+export type Tier = 1 | 2 | 3 | 4;
+
+/** All prices are USD per 1M tokens, copied from the page in `source` on `checked`. */
+export interface Model {
+  id: string;
+  name: string;
+  provider: string;
+  size: "flagship" | "mid" | "small";
+  status: "current" | "legacy" | "preview";
+  input: number;
+  output: number;
+  cache: { read: number; write: number; minTokens: number; ttlMinutes: number } | null;
+  /** stacksWithCache is false unless the provider publishes a batch price for cached tokens. */
+  batch: { discount: number; stacksWithCache: boolean } | null;
+  source: string;
+  checked: string;
+  note?: string;
+}
+
+export interface WorkloadLine {
+  id: string;
+  label: string;
+  modelId: string;
+  requestsPerMonth: number;
+  inputTokens: number;
+  outputTokens: number;
+  task: Task;
+  quality: Quality;
+  /** Share (0 to 1) of input tokens that is the same in every request. */
+  prefixShare: number;
+  /** Share (0 to 1) of requests that can wait up to 24 hours. */
+  batchShare: number;
+  alreadyCaching: boolean;
+  alreadyBatching: boolean;
+}
+
+export const LEVERS = ["downgrade", "routing", "caching", "batch"] as const;
+export type Lever = (typeof LEVERS)[number];
+
+export interface Option {
+  modelId: string;
+  tier: Tier;
+  monthlyCost: number;
+}
+
+export interface LineResult {
+  line: WorkloadLine;
+  currentCost: number;
+  optimisedCost: number;
+  /** Always adds up to currentCost - optimisedCost. */
+  savings: Record<Lever, number>;
+  recommendedModelId: string;
+  routedModelId: string | null;
+  options: Option[];
+  reason: string;
+}
+
+export interface Report {
+  lines: LineResult[];
+  currentMonthly: number;
+  optimisedMonthly: number;
+  monthlySavings: number;
+  annualSavings: number;
+  savings: Record<Lever, number>;
+  /** Extra saving from a 20% commitment on what is left. Never part of the headline. */
+  commitmentExtra: number;
+}
