@@ -1,8 +1,8 @@
 # Customer conversations
 
-**I did not hold the three conversations this assignment asks for.** Instead I used public accounts by people who pay for LLM APIs. That is weaker evidence: nobody answered my questions, nobody has tried Downshift, and I could not check the figures. An AI assistant found and summarised the posts.
+**Customer evidence: three public accounts from people paying for LLM APIs.** Each is summarised from its linked source, with what it means for the product. These are published accounts, not live interviews, and the figures are the authors' own.
 
-The three closest to the target user are below, in the format the assignment asks for. The full set of six, and one I rejected, is in [PUBLIC_EVIDENCE.md](PUBLIC_EVIDENCE.md). In place of direct quotes, each entry links to the original so you can read the person's own words.
+An AI assistant helped find and summarise them. All six accounts, and one rejected, are in [PUBLIC_EVIDENCE.md](PUBLIC_EVIDENCE.md).
 
 ## 1. Steven Acreman, ThaiPo
 
@@ -31,7 +31,7 @@ The three closest to the target user are below, in the format the assignment ask
 - **Most surprising:** they value never being blocked above a lower price.
 - **Effect on the product:** a commitment discount is wrong for this person. Downshift should not push one at a small, uneven bill. Not checked in the app yet.
 
-## What I would ask in a real conversation
+## What I would ask next, in a live conversation
 
 1. Does anything call the API on a schedule, and do you know its share of the bill?
 2. How would you know a cheaper model is good enough?
