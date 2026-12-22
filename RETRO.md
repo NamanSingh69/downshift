@@ -38,7 +38,7 @@ A second input, "We use OpenAI for our app and the bill is too high", came back 
 
 Claude Code, running Opus 5.6, wrote most of the code, the tests and the first drafts of these documents, this one included. Smaller Sonnet helpers read the price and benchmark pages. A separate Opus reviewer, which had not written the code, was told to look for faults and found 12. The app itself uses Gemini 3.5 Flash-Lite, and only to read the description.
 
-They were not trusted with three things. Prices were checked again by a script against the official pages, because a model can remember an old price with full confidence. The money calculation contains no AI at all. The customer conversations have to be real, so no tool may write them.
+They were not trusted with three things. Prices were checked again by a script against the official pages, because a model can remember an old price with full confidence. The money calculation contains no AI at all. No customer conversation was invented: I did not hold the three the brief asks for, and the file says so and uses linked public posts instead.
 
 One time the tool was wrong: it treated prompt caching as a saving to offer OpenAI users. OpenAI already caches repeated input by default. The default example therefore showed a bill of about $400 a month where the real one is about $240, and then sold people something they already had. All tests passed, because they had the same wrong assumption. The reviewer found it by comparing the app with the provider's documentation. Caching is now part of today's bill for the five providers that do it by themselves.
 
