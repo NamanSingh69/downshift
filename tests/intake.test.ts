@@ -78,6 +78,19 @@ describe("POST /api/intake", () => {
     expect((await ask(testEnv({ GEMINI_API_KEY: "k" }))).status).toBe(422);
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
+  it.each([
+    ["GenerateRequestsPerDayPerProjectPerModel-FreeTier", /limit for today/],
+    ["GenerateRequestsPerMinutePerProjectPerModel-FreeTier", /busy.*minute/],
+  ])("names the reason when the provider refuses for its quota %s", async (quotaId, message) => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ error: { code: 429, details: [{ violations: [{ quotaId }] }] } }), { status: 429 }));
+    vi.stubGlobal("fetch", fetcher);
+    const res = await ask(testEnv({ GEMINI_API_KEY: "k" }));
+    expect(res.status).toBe(503);
+    const { error } = (await res.json()) as { error: string };
+    expect(error).toMatch(message);
+    expect(error).toMatch(/form below/);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it("works without a key: says so and calls nobody", async () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);

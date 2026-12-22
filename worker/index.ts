@@ -16,6 +16,7 @@ type Ctx = Context<{ Bindings: Env }>;
 export const app = new Hono<{ Bindings: Env }>();
 
 const FORM_BELOW = "Please fill in the form below instead. Everything else works.";
+const LIMIT_TODAY = `Reading text has reached its limit for today. ${FORM_BELOW}`;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 const ID = "[A-Za-z0-9]{12}";
 
@@ -65,9 +66,11 @@ app.post("/api/intake", async (c) => {
     return c.json({ error: `You have used this ${cfg.INTAKE_PER_IP} times this hour. ${FORM_BELOW}` }, 429);
   }
   if (!(await allow(c.env.DB, "intake:all", cfg.DAILY_INTAKE_CAP, cfg.DAY))) {
-    return c.json({ error: `Reading text has reached its limit for today. ${FORM_BELOW}` }, 503);
+    return c.json({ error: LIMIT_TODAY }, 503);
   }
   const lines = await readWorkload(body.text, c.env.GEMINI_API_KEY);
+  if (lines === "day") return c.json({ error: LIMIT_TODAY }, 503);
+  if (lines === "minute") return c.json({ error: `Reading text is busy. Try again in a minute. ${FORM_BELOW}` }, 503);
   return lines ? c.json({ lines }) : c.json({ error: `We could not turn that into numbers. ${FORM_BELOW}` }, 422);
 });
 

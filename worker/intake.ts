@@ -43,8 +43,11 @@ const geminiReply = z.object({
   candidates: z.array(z.object({ content: z.object({ parts: z.array(z.object({ text: z.string().optional() })) }) })).min(1),
 });
 
+/** The provider refused because of its own quota: until tomorrow, or only for this minute. */
+export type Refused = "day" | "minute";
+
 /** One answered call per visitor action. Only a 503 (overloaded, not billed) is tried once more, inside the same time limit. */
-export async function readWorkload(text: string, apiKey: string): Promise<DraftLine[] | null> {
+export async function readWorkload(text: string, apiKey: string): Promise<DraftLine[] | Refused | null> {
   try {
     const deadline = AbortSignal.timeout(INTAKE_TIMEOUT_MS);
     const call = (): Promise<Response> => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${INTAKE_MODEL}:generateContent`, {
@@ -64,6 +67,7 @@ export async function readWorkload(text: string, apiKey: string): Promise<DraftL
     }
     if (!res.ok) {
       console.error("intake: provider answered", res.status);
+      if (res.status === 429) return (await res.text()).includes("PerDay") ? "day" : "minute";
       return null;
     }
     const reply = geminiReply.safeParse(await res.json());

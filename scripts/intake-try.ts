@@ -17,7 +17,7 @@ await Promise.all(
   Object.entries(SAMPLES).filter(([name]) => only.length === 0 || only.includes(name)).map(async ([name, text]) => {
     const started = Date.now();
     const lines = await readWorkload(text, process.env.GEMINI_API_KEY ?? "");
-    const shown = lines?.map((l) => `   ${l.label} | ${l.modelId} | ${l.requestsPerMonth} req | ${l.inputTokens}/${l.outputTokens} | ${l.task} | ${l.quality} | prefix ${l.prefixShare} batch ${l.batchShare} | cached ${l.alreadyCaching} | guessed: ${l.inferred?.join(",")}`);
+    const shown = typeof lines === "string" ? [`   refused: limit for this ${lines}`] : lines?.map((l) => `   ${l.label} | ${l.modelId} | ${l.requestsPerMonth} req | ${l.inputTokens}/${l.outputTokens} | ${l.task} | ${l.quality} | prefix ${l.prefixShare} batch ${l.batchShare} | cached ${l.alreadyCaching} | guessed: ${l.inferred?.join(",")}`);
     console.log(`${name} (${Date.now() - started} ms)\n${shown?.join("\n") ?? "   -> manual form"}`);
   }),
 );

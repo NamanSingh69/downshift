@@ -1,6 +1,6 @@
 # Tests
 
-57 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+59 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -53,6 +53,8 @@ Turning a sentence into workloads: checking the AI answer, marking guesses, limi
 - POST /api/intake: sends the user to the form when the call times out
 - POST /api/intake: sends the user to the form when the answer is invalid
 - POST /api/intake: tries once more when the provider is overloaded, and never more than that
+- POST /api/intake: names the reason when the provider refuses for its quota GenerateRequestsPerDayPerProjectPerModel-FreeTier
+- POST /api/intake: names the reason when the provider refuses for its quota GenerateRequestsPerMinutePerProjectPerModel-FreeTier
 - POST /api/intake: works without a key: says so and calls nobody
 - POST /api/intake: stops one address after its hourly limit, and everyone at the daily cap
 - POST /api/intake: refuses very long text before it reaches the model
