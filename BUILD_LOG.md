@@ -14,7 +14,7 @@
 
 ## Day 2 — 2026-12-23
 
-**Hours worked:** About 1.5, in two night sessions, about 01:10 to 02:20 and 03:30 to 03:50. This is the length of the Claude Code sessions, as on day 1.
+**Hours worked:** About 1.3, in two night sessions, about 01:10 to 02:20 and 03:30 to 03:40. This is the length of the Claude Code sessions, as on day 1.
 
 **Shipped today:** The text box now says why it could not read a description. When Google's daily free limit is used up it says so, and when only the limit for this minute is reached it asks the visitor to try again in a minute. Before this, both cases said "We could not turn that into numbers", which blamed the visitor's text. Two new tests cover it, 59 in total. The customer document now uses public accounts from people with large LLM bills, with links, and says plainly that they are not conversations.
 
