@@ -11,7 +11,9 @@
     "test": "vitest run",
     "ci": "npm run lint && npm run typecheck && npm run test && npm run build",
     "docs:prices": "vite-node scripts/pricing-doc.ts",
-    "try:intake": "vite-node scripts/intake-try.ts"
+    "try:intake": "vite-node scripts/intake-try.ts",
+    "docs:prompt": "vite-node scripts/prompt-doc.ts",
+    "docs:tests": "vite-node scripts/test-doc.ts"
   },
   "dependencies": {
     "hono": "^5.0.5",

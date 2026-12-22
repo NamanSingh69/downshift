@@ -1,0 +1,85 @@
+# Tests
+
+50 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+
+`npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
+
+## tests/cost.test.ts
+
+The cost engine: prices, each saving, no double counting, what may be recommended, and the price data itself.
+
+- current cost: multiplies tokens by the published price
+- current cost: already counts caching for providers that switch it on by themselves, so it is not sold as a saving
+- current cost: counts caching and batching the user already has, so they are not sold back as savings
+- caching: does nothing when the repeated prefix is under the provider's minimum
+- caching: never makes the bill higher, even when traffic is too thin to keep the cache warm
+- batch: halves the waiting share where the provider sells batch
+- batch: does not stack batch with caching on Groq, whose docs say the discounts do not combine
+- no double counting: makes the levers add up to exactly the total saving, for every model, task and quality
+- no double counting: values caching on the replacement model, not on the model it just replaced
+- recommendations: never recommends a model below the tier the user asked for, or a preview model
+- recommendations: sends no request below frontier when the user says it must stay frontier
+- recommendations: says so when the current model is below the chosen quality, and names one that meets it
+- recommendations: never lets a document score lift a model above its general ability
+- recommendations: needs frontier general ability, not one good benchmark, for frontier document work
+- recommendations: invents no savings for a setup that is already efficient
+- recommendations: calls a setup lean only when the saving is small in money and in share
+- recommendations: keeps the 20% commitment out of the headline
+- price data: covers six providers, each with an https source and a check date
+
+## tests/docs.test.ts
+
+PRICING_SOURCES.md matches the prices in the code.
+
+- PRICING_SOURCES.md matches the prices the engine uses
+
+## tests/intake.test.ts
+
+Turning a sentence into workloads: checking the AI answer, marking guesses, limits, and the way back to the form.
+
+- checking what the model returns: accepts a valid answer and converts percentages to shares
+- checking what the model returns: rejects %s
+- checking what the model returns: marks token counts as guessed when the user never mentioned tokens, even if the model claims otherwise
+- checking what the model returns: marks a volume as guessed when that number is not in the text
+- checking what the model returns: marks the repeated share as guessed unless the user gave a percentage
+- POST /api/intake: returns lines the form can use
+- POST /api/intake: sends the user to the form when %s
+- POST /api/intake: tries once more when the provider is overloaded, and never more than that
+- POST /api/intake: works without a key: says so and calls nobody
+- POST /api/intake: stops one address after its hourly limit, and everyone at the daily cap
+- POST /api/intake: refuses very long text before it reaches the model
+
+## tests/reports.test.ts
+
+Saved reports, public pages, the preview picture, sign-ups, email, limits and privacy.
+
+- reports: calculates on the server and returns the same numbers as the engine
+- reports: shows no email, company or workload name anywhere in public
+- reports: answers 404 for unknown reports
+- reports: rejects an invalid workload
+- link preview: puts the saving in the page title and points to its own image
+- link preview: sends a link with a slash at the end to the report
+- link preview: draws a valid 1200 by 630 PNG that differs with the figure
+- link preview: keeps huge figures short enough for the picture
+- sign-up: stores the lead and sends one email with the link, even if the button is pressed twice
+- sign-up: keeps the lead and tells the truth when email is off or fails
+- sign-up: extra
+- sign-up: tries the email again on a second sign-up if the first one failed
+- sign-up: counts one home network as one visitor, also on IPv6
+- sign-up: ignores bots that fill the hidden field
+- sign-up: limits sign-ups per address and never stores the raw IP
+
+## tests/storage.test.ts
+
+The form survives a reload and copes with broken or blocked browser storage.
+
+- saved form: survives a reload
+- saved form: falls back to the example when saved data is broken or names a model we dropped
+- saved form: keeps the other workloads when one name is empty
+- saved form: starts with the example when the browser blocks site data
+- saved form: rejects shares above 100% and token counts outside the priced range
+
+## Checked by hand or by script, not in this suite
+
+- `npm run try:intake` sends eight sample descriptions to the live model.
+- Before each release: a walk through the whole flow in a real browser on a computer and a 390 px phone screen, text contrast in light and dark mode, and Lighthouse on mobile.

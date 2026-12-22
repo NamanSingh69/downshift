@@ -1,0 +1,86 @@
+# Architecture
+
+```mermaid
+flowchart LR
+  V[Visitor's browser<br/>React form and cost engine] -->|description| I["/api/intake"]
+  V -->|workload| R["/api/reports"]
+  V -->|email| L["/api/leads"]
+  S[Someone with a link] --> P["/r/:id page and /og/:id.png"]
+  subgraph W[Cloudflare Worker]
+    I --> C{limits}
+    R --> C
+    L --> C
+    P
+  end
+  I -->|one call, 12 s limit| G[Gemini 3.5 Flash-Lite]
+  L -->|link only| M[Resend]
+  C --> D[(D1: counters)]
+  R --> E[(D1: reports)]
+  L --> F[(D1: leads)]
+  P --> E
+```
+
+## From a sentence to a report
+
+1. The visitor writes a sentence. The Worker checks its length and the limits, then asks Gemini for workload lines.
+2. Code checks the answer against a Zod schema. Anything invalid, late or missing becomes one message: fill in the form.
+3. The lines fill the form, with guessed values marked. No cost is shown until the visitor presses the button.
+4. `src/engine/cost.ts` calculates in the browser. No request is needed, so results are instant and work offline.
+5. If the visitor saves or shares, the browser sends only the workload. The Worker validates it, **runs the same engine again** and stores its own result. A visitor cannot publish made-up savings.
+6. `/r/:id` serves the page with the saving in its preview tags. `/og/:id.png` draws the picture.
+
+## Cost engine
+
+One running total per workload. Each lever is priced on what the previous one left, so the four savings always add up to the total and nothing is counted twice.
+
+| Order | Lever | Why here |
+|---|---|---|
+| 1 | Cheaper model | It changes every price that follows |
+| 2 | Routing | It decides which models carry the traffic |
+| 3 | Prompt caching | It needs the final model's cache price and minimum length |
+| 4 | Batch | It is a discount on the final token bill |
+| shown apart | Meterline commitment | 20% off what is left. It is a sales offer, so it is never in the headline |
+
+- **Choosing a model.** Among current models that meet the quality choice, take the one with the lowest bill after all discounts, but only if it is no dearer from day one and saves at least 5% and $1. Otherwise we say to keep the current one.
+- **Routing: 30% to a model one level down.** This is our assumption. RouteLLM (https://arxiv.org/abs/2406.18665) reports cost cuts of more than two times in some cases, which needs a larger share, so 30% is on the careful side. We never do it for work that must stay frontier, and skip it when the visitor accepts the cheapest group, since everything already goes there.
+- **Caching depends on traffic.** A cache expires after minutes. With requests spread randomly over the month, the chance that the cache is still warm is `1 - e^(-requests per minute x lifetime)`. Rare requests pay the write price and save nothing, and then we do not suggest caching.
+- **Caching that is already on.** OpenAI, Google, DeepSeek, Groq and Together cache repeated input without being asked. That discount is part of today's bill, not a saving we claim. Anthropic and Mistral need a change in the request, so there it is a lever.
+- **Batch and cache together** only where the provider publishes a price for that. Groq says they do not combine, so each waiting request gets the cheaper of the two.
+
+## Why this stack
+
+- **React and Vite.** The form has repeating rows, live validation and shared state, which React handles well. There is one page and one shared-report page, so a full framework would add more than it gives.
+- **Cloudflare Workers with D1.** The page, API and database are one deployment with a free tier, and local development runs the same runtime without an account.
+- **Hono** for routing, **Zod** for one schema used by the form, the API and the AI check.
+- **TypeScript everywhere**, so the browser and the server share one engine.
+
+## Keeping AI cost and delay bounded
+
+| Limit | Value | When it is reached |
+|---|---|---|
+| Text length | 2,000 characters | Refused before any call |
+| Per visitor | 10 an hour | "Fill in the form below instead" |
+| Everyone together | 300 a day | The same message; the calculator keeps working |
+| Output | 2,048 tokens | The answer fails validation and the form is used |
+| Time | 12 seconds | The same |
+
+Worst case at paid prices: 300 x (about 3,500 input tokens x $0.30 + 2,048 output tokens x $2.50) per million = **$1.85 a day**, under the $5 limit. The key runs on Google's free tier without billing, so today the real cost is zero. The counter goes up before the call, in one database statement, so many requests at once cannot pass the cap.
+
+## Abuse and privacy
+
+- Sign-ups: 5 an hour per visitor. Email: 3 a day per address and 90 a day in total, so the form cannot flood someone's inbox. The email contains nothing the sender typed.
+- Counters store a salted hash of the IP address with a salt that changes daily. They are deleted after two days.
+- Public pages read only the `reports` table. Email and company are in `leads`. Workload names are dropped before saving, because people type client names there.
+- If a limit is reached or email fails, the visitor is told so. We never say "sent" when it was not.
+
+## The preview picture
+
+The free Workers plan allows about 10 ms of CPU per request, which is too little for the usual tools that draw a page as an image. So `scripts/og_sprites.py` draws the words and digits once, and the Worker copies them into a 16-colour PNG. Pictures never change, so they are cached for a year.
+
+## What would change at 10,000 reports a day
+
+1. The free tier allows 100,000 D1 row writes a day. Each report writes a counter twice and one row, plus sign-ups, so 10,000 reports fit. The 5,000-a-day report cap in `worker/config.ts` has to be raised.
+2. The 300-a-day AI cap would be too low. I would move to a paid key with a budget alarm, and store answers for repeated descriptions.
+3. The two shared counters become hot rows. I would move them to a Durable Object.
+4. Sending email inside the request would become slow. I would put it on a queue with retries.
+5. Prices are typed in by hand. At that size I would add a daily job that compares the official pages with `models.ts` and opens an issue when they differ.
