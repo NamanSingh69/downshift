@@ -1,8 +1,8 @@
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Report } from "../engine/types";
 import { SPEND_BANDS, leadResponse, reportCreated, type LeadRequest } from "../shared/api";
 import type { DraftLine } from "../shared/schema";
-import { EFFICIENT_BELOW, MEETING_FROM } from "../shared/thresholds";
+import { EFFICIENT_BELOW, MEETING_FROM, isLean } from "../shared/thresholds";
 import { call } from "./api";
 import { usd } from "./labels";
 
@@ -10,7 +10,7 @@ type Kind = LeadRequest["kind"];
 
 export function Save({ report, lines }: { report: Report; lines: DraftLine[] }) {
   const id = useId();
-  const lean = report.monthlySavings < EFFICIENT_BELOW;
+  const small = report.monthlySavings < EFFICIENT_BELOW;
   const large = report.monthlySavings >= MEETING_FROM;
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -19,6 +19,9 @@ export function Save({ report, lines }: { report: Report; lines: DraftLine[] }) 
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const saved = useRef<string | null>(null);
+  const outcome = useRef<HTMLParagraphElement>(null);
+  // The form disappears after a sign-up, so the keyboard moves to the message that replaces it.
+  useEffect(() => { if (done) outcome.current?.focus(); }, [done]);
 
   /** Saves once per report, however many buttons need the link. */
   async function ensureSaved(): Promise<string | null> {
@@ -54,15 +57,15 @@ export function Save({ report, lines }: { report: Report; lines: DraftLine[] }) 
     void run(async () => {
       const reportId = await ensureSaved();
       if (!reportId) return;
-      const kind: Kind = lean ? "alert" : wantsCall ? "call" : "report";
+      const kind: Kind = small ? "alert" : wantsCall ? "call" : "report";
       const res = await call("/api/leads", leadResponse, { reportId, kind, email: text("email"), company: text("company"), role: text("role"), spendBand: text("spendBand"), website: text("website") });
       if (!res.ok) return setError(res.message);
-      const next = { alert: "We will tell you when a price change matters for this setup.", call: "Meterline will write to you to find a time.", report: "" }[kind];
+      const next = { alert: "Your address is on the price news list. We have not started sending that news yet.", call: "Meterline will write to you to find a time.", report: "" }[kind];
       setDone([res.data.emailed ? "Sent. Check your inbox for the link." : "Saved. We could not send an email right now, so please copy the link above.", next].filter(Boolean).join(" "));
     });
   };
 
-  const post = link && `https://x.com/intent/post?${new URLSearchParams({ text: lean ? "Our LLM setup turned out to be lean already. Check yours:" : `Our LLM bill could drop by ${usd(report.annualSavings)} a year. Check yours:`, url: link })}`;
+  const post = link && `https://x.com/intent/post?${new URLSearchParams({ text: isLean(report) ? "Our LLM setup turned out to be lean already. Check yours:" : `Our LLM bill could drop by ${usd(report.annualSavings)} a year. Check yours:`, url: link })}`;
 
   return (
     <>
@@ -74,14 +77,15 @@ export function Save({ report, lines }: { report: Report; lines: DraftLine[] }) 
         </aside>
       )}
       <section className="card" id={`${id}-save`} aria-labelledby={`${id}-t`}>
-        <h3 id={`${id}-t`}>{lean ? "Tell me when prices drop for my setup" : "Keep or share this report"}</h3>
+        <h3 id={`${id}-t`}>{small ? "Join the price news list" : "Keep or share this report"}</h3>
         <div className="actions">
           <button type="button" onClick={() => void share()} aria-disabled={busy}>{copied ? "Link copied" : "Copy a public link"}</button>
           {post && <a className="button" href={post} target="_blank" rel="noreferrer">Post on X</a>}
         </div>
         {link && <p><a href={link}>{link}</a></p>}
         <p className="hint">The public page shows models, volumes and savings. It never shows your email, your company or the names you gave your workloads.</p>
-        {done ? <p role="status" className="note">{done}</p> : (
+        <p role="status" ref={outcome} tabIndex={-1} className={done ? "note" : "sr"}>{done}</p>
+        {!done && (
           <form onSubmit={signUp} className="lead">
             <div className="grid">
               <div className="field"><label htmlFor={`${id}-e`}>Email</label><div className="box"><input id={`${id}-e`} name="email" type="email" required maxLength={254} autoComplete="email" /></div></div>
@@ -91,8 +95,8 @@ export function Save({ report, lines }: { report: Report; lines: DraftLine[] }) 
                 <select id={`${id}-b`} name="spendBand" defaultValue=""><option value="">Choose</option>{SPEND_BANDS.map((b) => <option key={b}>{b}</option>)}</select></div>
             </div>
             <div className="trap" aria-hidden="true"><label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-            {!lean && <div className="checks"><label><input type="checkbox" checked={wantsCall} onChange={(e) => setWantsCall(e.target.checked)} /> I would like a call with Meterline</label></div>}
-            <div className="actions"><button type="submit" className="primary" aria-disabled={busy}>{busy ? "Saving…" : lean ? "Tell me when prices drop" : "Email me this report"}</button></div>
+            {!small && <div className="checks"><label><input type="checkbox" checked={wantsCall} onChange={(e) => setWantsCall(e.target.checked)} /> I would like a call with Meterline</label></div>}
+            <div className="actions"><button type="submit" className="primary" aria-disabled={busy}>{busy ? "Saving…" : small ? "Join the list" : "Email me this report"}</button></div>
           </form>
         )}
         <p role="alert" className={error ? "error" : "sr"}>{error}</p>

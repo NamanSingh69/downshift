@@ -16,7 +16,8 @@ export interface Model {
   status: "current" | "legacy" | "preview";
   input: number;
   output: number;
-  cache: { read: number; write: number; minTokens: number; ttlMinutes: number } | null;
+  /** automatic: the provider caches repeated input without being asked, so today's bill already has it. */
+  cache: { read: number; write: number; minTokens: number; ttlMinutes: number; automatic: boolean } | null;
   /** stacksWithCache is false unless the provider publishes a batch price for cached tokens. */
   batch: { discount: number; stacksWithCache: boolean } | null;
   source: string;

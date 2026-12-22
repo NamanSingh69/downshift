@@ -23,6 +23,8 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
   - Prompt caching: write $0.15 / read $0.075 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-22
   - Batch: 50% off, not combined with caching
 
+> Caching is on by default, so the current bill already includes it (same page).
+>
 > Cache lifetime 30 minutes, minimum 1,024 tokens, write price 1.25x input: https://developers.openai.com/api/docs/guides/prompt-caching.md (checked 2026-12-22). The minimum for GPT-5.4 and GPT-4o mini is not published as one number, so we assume 1,024.
 
 ## Anthropic
@@ -68,7 +70,7 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
   - Prompt caching: write $0.1 / read $0.01 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Batch: 50% off, not combined with caching
 
-> Minimum prefix 4,096 tokens on Gemini 3 and 4, 2,048 on 2.5: https://ai.google.dev/gemini-api/docs/caching (checked 2026-12-22). Cache lifetime is not published for automatic caching, so we assume 5 minutes.
+> Minimum prefix 4,096 tokens on Gemini 3 and 4, 2,048 on 2.5: https://ai.google.dev/gemini-api/docs/caching (checked 2026-12-22). Automatic caching is on by default with a minimum lifetime of 5 minutes on Gemini 4 and no published lifetime on older models, where we assume the same.
 >
 > Gemini 4 cache writes cost 1.25x input from 2027-01-12. We already use that price.
 >
@@ -101,6 +103,8 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
   - Prompt caching: write $0.3 / read $0.006 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-22
   - Batch: no discount published
 
+> Caching is on by default and lasts "a few hours to a few days": https://api-docs.deepseek.com/guides/kv_cache (checked 2026-12-22). We use 2 hours. The minimum length is not published, so we assume 1,024 tokens.
+>
 > Peak-hour prices. Off-peak hours cost half. No batch discount is published. DeepSeek offers two text models, so there is no separate mid-tier one.
 
 ## Groq
@@ -115,6 +119,8 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
   - Prompt caching: write $0.17 / read $0.09 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-22
   - Batch: 50% off, not combined with caching
 
+> Caching is automatic and expires after 2 hours without use: https://console.groq.com/docs/prompt-caching (checked 2026-12-22).
+>
 > Batch is 50% off and does not combine with caching: https://console.groq.com/docs/batch (checked 2026-12-22).
 >
 > Cached prices are on the model pages: https://console.groq.com/docs/model/openai/gpt-oss-120b and https://console.groq.com/docs/model/openai/gpt-oss-20b (checked 2026-12-22).
@@ -133,4 +139,6 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
   - Prompt caching: no cached price published
   - Batch: no discount published
 
+> Caching is automatic and entries last about an hour: https://docs.together.ai/docs/prompt-caching (checked 2026-12-22).
+>
 > Batch discounts cover only speech models: https://docs.together.ai/docs/batch-inference (checked 2026-12-22).

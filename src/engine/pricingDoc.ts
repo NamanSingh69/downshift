@@ -2,6 +2,7 @@ import { MODELS } from "./models";
 
 const RULES: Record<string, string[]> = {
   OpenAI: [
+    "Caching is on by default, so the current bill already includes it (same page).",
     "Cache lifetime 30 minutes, minimum 1,024 tokens, write price 1.25x input: https://developers.openai.com/api/docs/guides/prompt-caching.md (checked 2026-12-22). The minimum for GPT-5.4 and GPT-4o mini is not published as one number, so we assume 1,024.",
   ],
   Anthropic: [
@@ -9,7 +10,7 @@ const RULES: Record<string, string[]> = {
     "Haiku 5.5 costs 5x for prompts over 100,000 tokens. The form does not accept longer prompts.",
   ],
   Google: [
-    "Minimum prefix 4,096 tokens on Gemini 3 and 4, 2,048 on 2.5: https://ai.google.dev/gemini-api/docs/caching (checked 2026-12-22). Cache lifetime is not published for automatic caching, so we assume 5 minutes.",
+    "Minimum prefix 4,096 tokens on Gemini 3 and 4, 2,048 on 2.5: https://ai.google.dev/gemini-api/docs/caching (checked 2026-12-22). Automatic caching is on by default with a minimum lifetime of 5 minutes on Gemini 4 and no published lifetime on older models, where we assume the same.",
     "Gemini 4 cache writes cost 1.25x input from 2027-01-12. We already use that price.",
     "Gemini 3.8 Flash doubles on 2027-01-01 (from $0.75 / $3.75). We already use the new price.",
   ],
@@ -18,13 +19,14 @@ const RULES: Record<string, string[]> = {
     "The marketing page https://mistral.ai/pricing mentions $0.5 / $1.5 for \"Mistral Large\" in its FAQ. We use the documentation table, which matches the model's own page.",
     "Batch and caching together: not documented, so we do not combine them.",
   ],
-  DeepSeek: ["Peak-hour prices. Off-peak hours cost half. No batch discount is published. DeepSeek offers two text models, so there is no separate mid-tier one."],
+  DeepSeek: ["Caching is on by default and lasts \"a few hours to a few days\": https://api-docs.deepseek.com/guides/kv_cache (checked 2026-12-22). We use 2 hours. The minimum length is not published, so we assume 1,024 tokens.", "Peak-hour prices. Off-peak hours cost half. No batch discount is published. DeepSeek offers two text models, so there is no separate mid-tier one."],
   Groq: [
+    "Caching is automatic and expires after 2 hours without use: https://console.groq.com/docs/prompt-caching (checked 2026-12-22).",
     "Batch is 50% off and does not combine with caching: https://console.groq.com/docs/batch (checked 2026-12-22).",
     "Cached prices are on the model pages: https://console.groq.com/docs/model/openai/gpt-oss-120b and https://console.groq.com/docs/model/openai/gpt-oss-20b (checked 2026-12-22).",
     "Groq shut down Llama 3.3 70B and 3.1 8B for self-serve plans on 2026-08-16 (https://console.groq.com/docs/deprecations), so the open-weight models here are GPT-OSS and Qwen.",
   ],
-  "Together AI": ["Batch discounts cover only speech models: https://docs.together.ai/docs/batch-inference (checked 2026-12-22)."],
+  "Together AI": ["Caching is automatic and entries last about an hour: https://docs.together.ai/docs/prompt-caching (checked 2026-12-22).", "Batch discounts cover only speech models: https://docs.together.ai/docs/batch-inference (checked 2026-12-22)."],
 };
 
 export function pricingMarkdown(): string {

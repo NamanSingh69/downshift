@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { MODELS } from "../engine/models";
+import { MODELS, getModel } from "../engine/models";
 import { QUALITIES, TASKS, type Quality, type Task, type WorkloadLine } from "../engine/types";
 import { MAX_REQUESTS, MAX_TOKENS, type DraftLine, type Inferable } from "../shared/schema";
 import { QUALITY_LABEL, TASK_LABEL } from "./labels";
@@ -47,6 +47,7 @@ interface Props { line: DraftLine; index: number; canRemove: boolean; onChange: 
 
 export function LineForm({ line, index, canRemove, onChange, onRemove }: Props) {
   const id = useId();
+  const model = getModel(line.modelId);
   /** Editing a value makes it the user's own, so its mark goes away. */
   const set = (patch: Partial<WorkloadLine>): void => onChange({ ...line, ...patch, inferred: line.inferred?.filter((f) => !(f in patch)) });
   const guess = (f: Inferable): boolean => line.inferred?.includes(f) ?? false;
@@ -90,7 +91,9 @@ export function LineForm({ line, index, canRemove, onChange, onRemove }: Props) 
         <NumberField guessed={guess("batchShare")} label="Requests that can wait a day" hint="Nightly jobs, tagging, reports." suffix="%" value={Math.round(line.batchShare * 100)} min={0} max={100} onChange={(n) => set({ batchShare: n / 100 })} />
       </div>
       <div className="checks">
-        <label><input type="checkbox" checked={line.alreadyCaching} onChange={(e) => set({ alreadyCaching: e.target.checked })} /> I already use prompt caching</label>
+        {model.cache?.automatic
+          ? <span className="hint">{model.provider} caches repeated input by itself. We count that in today's bill.</span>
+          : <label><input type="checkbox" checked={line.alreadyCaching} onChange={(e) => set({ alreadyCaching: e.target.checked })} /> I already use prompt caching</label>}
         <label><input type="checkbox" checked={line.alreadyBatching} onChange={(e) => set({ alreadyBatching: e.target.checked })} /> I already use batch pricing</label>
         {canRemove && <button type="button" className="quiet" onClick={onRemove}>Remove workload {index + 1}</button>}
       </div>

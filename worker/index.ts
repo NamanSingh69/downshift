@@ -4,11 +4,11 @@ import type { ZodType } from "zod";
 import { analyse } from "../src/engine/cost";
 import type { Report } from "../src/engine/types";
 import { intakeRequest, leadRequest, reportRequest } from "../src/shared/api";
-import { EFFICIENT_BELOW } from "../src/shared/thresholds";
+import { isLean } from "../src/shared/thresholds";
 import * as cfg from "./config";
 import type { Env } from "./env";
 import { readWorkload } from "./intake";
-import { allow, deleteOldCounters, fingerprint } from "./limits";
+import { allow, deleteOldCounters, fingerprint, network } from "./limits";
 import { sendReportMail } from "./mail";
 import { compactUsd, previewImage } from "./og";
 
@@ -29,7 +29,7 @@ function newId(): string {
 
 /** The salt changes daily, so a stored counter cannot be linked to the same visitor tomorrow. */
 const visitor = (c: Ctx): Promise<string> =>
-  fingerprint(c.req.header("cf-connecting-ip") ?? "local", `${c.env.IP_SALT ?? ""}${new Date().toISOString().slice(0, 10)}`);
+  fingerprint(network(c.req.header("cf-connecting-ip") ?? "local"), `${c.env.IP_SALT ?? ""}${new Date().toISOString().slice(0, 10)}`);
 
 async function read<T>(c: Ctx, schema: ZodType<T>): Promise<T | null> {
   // Requiring JSON stops other sites from posting to us with a plain HTML form.
@@ -101,7 +101,7 @@ app.post("/api/leads", async (c) => {
     .run();
   if (meta.changes === 0) {
     const known = await c.env.DB.prepare("SELECT emailed FROM leads WHERE report_id = ? AND kind = ? AND email = ?").bind(body.reportId, body.kind, email).first<{ emailed: number }>();
-    return c.json({ emailed: known?.emailed === 1 }, 201);
+    if (known?.emailed === 1) return c.json({ emailed: true }, 201);
   }
   const mayMail =
     (await allow(c.env.DB, `mail:${await fingerprint(email, c.env.IP_SALT ?? "")}`, cfg.MAILS_PER_RECIPIENT, cfg.DAY)) &&
@@ -111,14 +111,13 @@ app.post("/api/leads", async (c) => {
   return c.json({ emailed }, 201);
 });
 
-const isLean = (r: Report): boolean => r.monthlySavings < EFFICIENT_BELOW;
-
 app.get(`/og/:file{${ID}\\.png}`, async (c) => {
   const report = await loadReport(c, c.req.param("file").slice(0, 12));
   if (!report) return c.notFound();
   return c.body(await previewImage(isLean(report) ? null : report.annualSavings), 200, { "content-type": "image/png", "cache-control": "public, max-age=31536000, immutable" });
 });
 
+app.get("/r/:id/", (c) => c.redirect(`/r/${encodeURIComponent(c.req.param("id"))}`, 301));
 app.get("/r/:id", async (c) => {
   const id = c.req.param("id");
   const origin = new URL(c.req.url).origin;
@@ -146,7 +145,7 @@ app.get("/r/:id", async (c) => {
     `<meta name="twitter:description" content="${description}" />`,
     `<meta name="twitter:image" content="${origin}/og/${id}.png" />`,
   ].join("\n    ");
-  const html = page.replace(/<title>.*?<\/title>/s, () => tags).replace(/<meta name="description" content="Describe[^>]*>/, "");
+  const html = page.replace(/\s*<meta (?:name="description" content="Describe|property="og:|name="twitter:)[^>]*>/g, "").replace(/<title>.*?<\/title>/s, () => tags);
   return c.html(html, 200, { "cache-control": "public, max-age=300" });
 });
 

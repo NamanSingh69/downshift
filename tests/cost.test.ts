@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { analyse, analyseLine, cacheHitRate, monthlyCost } from "../src/engine/cost";
 import { MODELS, getModel } from "../src/engine/models";
 import { tierFor } from "../src/engine/tiers";
+import { EFFICIENT_BELOW, isLean } from "../src/shared/thresholds";
 import { LEVERS, QUALITIES, TASKS, type WorkloadLine } from "../src/engine/types";
 
 const line = (over: Partial<WorkloadLine> = {}): WorkloadLine => ({
@@ -12,7 +13,14 @@ const line = (over: Partial<WorkloadLine> = {}): WorkloadLine => ({
 describe("current cost", () => {
   it("multiplies tokens by the published price", () => {
     // 40,000 x (3,000 x $2 + 400 x $10) / 1M = $400
-    expect(analyseLine(line()).currentCost).toBeCloseTo(400, 6);
+    expect(analyseLine(line({ prefixShare: 0 })).currentCost).toBeCloseTo(400, 6);
+  });
+  it("already counts caching for providers that switch it on by themselves, so it is not sold as a saving", () => {
+    const own = analyseLine(line({ prefixShare: 0.7, quality: "frontier" }));
+    expect(own.currentCost).toBeCloseTo(analyseLine(line({ prefixShare: 0.7, quality: "frontier", alreadyCaching: true })).currentCost, 9);
+    expect(own.currentCost).toBeLessThan(260);
+    const optIn = line({ modelId: "claude-opus-5-6", prefixShare: 0.7, quality: "frontier" });
+    expect(analyseLine(optIn).currentCost).toBeGreaterThan(analyseLine({ ...optIn, alreadyCaching: true }).currentCost);
   });
   it("counts caching and batching the user already has, so they are not sold back as savings", () => {
     const r = analyseLine(line({ modelId: "claude-opus-5-6", quality: "frontier", batchShare: 0.5, alreadyCaching: true, alreadyBatching: true }));
@@ -82,6 +90,25 @@ describe("recommendations", () => {
       expect(getModel(r.recommendedModelId).status).toBe("current");
     }
   });
+  it("sends no request below frontier when the user says it must stay frontier", () => {
+    for (const m of MODELS) for (const task of TASKS) {
+      const r = analyseLine(line({ modelId: m.id, task, quality: "frontier" }));
+      if (r.routedModelId) expect(tierFor(r.routedModelId, task).tier).toBe(1);
+      for (const o of r.options) expect(tierFor(o.modelId, "chat").tier === 1 || task === "code" || task === "agentic").toBe(true);
+    }
+  });
+  it("says so when the current model is below the chosen quality, and names one that meets it", () => {
+    const r = analyseLine(line({ modelId: "gpt-4o-mini", task: "agentic", quality: "frontier" }));
+    expect(r.reason).toMatch(/GPT-4o mini is below the quality you chose/);
+    expect(r.reason).toContain(getModel(r.options[0]?.modelId ?? "").name);
+    expect(r.reason).not.toMatch(/good fit/);
+    expect(r.routedModelId).toBeNull();
+  });
+  it("never lets a document score lift a model above its general ability", () => {
+    for (const m of MODELS) for (const task of ["rag", "summarisation"] as const) {
+      expect(tierFor(m.id, task).tier).toBeGreaterThanOrEqual(tierFor(m.id, "chat").tier);
+    }
+  });
   it("needs frontier general ability, not one good benchmark, for frontier document work", () => {
     for (const m of MODELS) for (const task of ["rag", "summarisation"] as const) {
       if (tierFor(m.id, task).tier === 1) expect(tierFor(m.id, "chat").tier).toBe(1);
@@ -90,6 +117,12 @@ describe("recommendations", () => {
   it("invents no savings for a setup that is already efficient", () => {
     const report = analyse([line({ modelId: "claude-haiku-5-5", requestsPerMonth: 5_000, alreadyCaching: true })]);
     expect(report.monthlySavings).toBeLessThan(1);
+  });
+  it("calls a setup lean only when the saving is small in money and in share", () => {
+    const small = analyse([line({ modelId: "claude-opus-5-6", requestsPerMonth: 2_000 })]);
+    expect(small.monthlySavings).toBeLessThan(EFFICIENT_BELOW);
+    expect(isLean(small)).toBe(false);
+    expect(isLean(analyse([line({ modelId: "claude-haiku-5-5", requestsPerMonth: 5_000, alreadyCaching: true })]))).toBe(true);
   });
   it("keeps the 20% commitment out of the headline", () => {
     const r = analyse([line()]);

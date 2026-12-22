@@ -5,6 +5,7 @@ import type { Report, WorkloadLine } from "../src/engine/types";
 import { exampleLines } from "../src/shared/storage";
 import { LEADS_PER_IP } from "../worker/config";
 import { app } from "../worker/index";
+import { network } from "../worker/limits";
 import { compactUsd } from "../worker/og";
 import { post, testEnv } from "./helpers";
 
@@ -58,6 +59,12 @@ describe("link preview", () => {
     expect(html.match(/<title>/g)).toHaveLength(1);
     expect(html.match(/name="description"/g)).toHaveLength(1);
   });
+  it("sends a link with a slash at the end to the report", async () => {
+    const env = testEnv();
+    const id = await create(env);
+    const res = await app.request(`/r/${id}/`, {}, env);
+    expect([res.status, res.headers.get("location")]).toEqual([301, `/r/${id}`]);
+  });
   it("draws a valid 1200 by 630 PNG that differs with the figure", async () => {
     const env = testEnv();
     const pngs = [];
@@ -101,6 +108,20 @@ describe("sign-up", () => {
       expect(await again.json()).toEqual({ emailed: false });
       expect(env.DB.all("SELECT * FROM leads")).toHaveLength(1);
     }
+  });
+  it("tries the email again on a second sign-up if the first one failed", async () => {
+    const env = testEnv({ RESEND_API_KEY: "k", MAIL_FROM: "x@x.test" });
+    const id = await create(env);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 500 })));
+    await app.request("/api/leads", post(lead(id)), env);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}")));
+    expect(await (await app.request("/api/leads", post(lead(id)), env)).json()).toEqual({ emailed: true });
+  });
+  it("counts one home network as one visitor, also on IPv6", () => {
+    expect(network("1.2.3.4")).toBe("1.2.3.4");
+    expect(network("2001:db8:1:2:aaaa::1")).toBe(network("2001:0db8:1:2:ffff:1:2:3"));
+    expect(network("2001:db8:1:2::1")).not.toBe(network("2001:db8:1:3::1"));
+    expect(network("2001:db8::1")).toBe(network("2001:db8:0:0:5::"));
   });
   it("ignores bots that fill the hidden field", async () => {
     const env = testEnv();

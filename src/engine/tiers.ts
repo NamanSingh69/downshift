@@ -63,8 +63,8 @@ function general(id: string, s: Scores): Placement {
   return judged(JUDGED_GENERAL[id] ?? 3, "No Intelligence Index score, placed by our judgement");
 }
 
-/** One good document score is not enough for "frontier": that also needs frontier general ability. */
-const needsGeneral = (own: Tier, generalTier: Tier): Tier => (generalTier === 1 ? own : (Math.max(own, 2) as Tier));
+/** One good document score never lifts a model above its general ability. */
+const atMost = (own: Tier, generalTier: Tier): Tier => Math.max(own, generalTier) as Tier;
 
 export function tierFor(id: string, task: Task): Placement {
   const s = SCORES[id];
@@ -73,9 +73,9 @@ export function tierFor(id: string, task: Task): Placement {
     case "chat":
       return general(id, s);
     case "classification": {
-      // Labelling and field extraction need less than open conversation, so the bar is one band lower.
+      // Labelling and field extraction need less than open conversation, so everything below frontier counts as strong.
       const g = general(id, s);
-      return { ...g, tier: Math.max(1, g.tier - 1) as Tier };
+      return { ...g, tier: g.tier === 1 ? 1 : 2 };
     }
     case "code":
       if (s.fc !== undefined) return scored(band(s.fc, 38, 20, 5), `FrontierCode-AA ${s.fc}%`);
@@ -87,13 +87,13 @@ export function tierFor(id: string, task: Task): Placement {
       if (s.halluc !== undefined) {
         const g = general(id, s);
         const faithful: Tier = s.halluc <= 5 ? 1 : s.halluc <= 10 ? 2 : 3;
-        return scored(needsGeneral(faithful, g.tier), `Vectara hallucination rate ${s.halluc}%`);
+        return scored(atMost(faithful, g.tier), `Vectara hallucination rate ${s.halluc}%`);
       }
       return general(id, s);
     case "rag":
       if (s.lcr !== undefined) {
         const g = general(id, s);
-        return scored(needsGeneral(band(s.lcr, 80, 70), g.tier), `AA-LCR ${s.lcr}%`);
+        return scored(atMost(band(s.lcr, 80, 70), g.tier), `AA-LCR ${s.lcr}%`);
       }
       return general(id, s);
   }

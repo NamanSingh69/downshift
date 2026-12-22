@@ -19,13 +19,13 @@ Each model gets a tier per task: 1 frontier, 2 strong, 3 basic, 4 not suitable. 
 | Task | Score used | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
 |---|---|---|---|---|---|
 | Chat | Intelligence Index | 50+ | 30+ | below 30 | - |
-| Classification or extraction | Intelligence Index, one band easier | 30+ | the rest | - | - |
+| Classification or extraction | Intelligence Index, easier below frontier | 50+ | the rest | - | - |
 | Code | FrontierCode-AA | 38%+ | 20%+ | over 5% | 5% or less |
 | Agentic | AutomationBench-AA | 80%+ | 45%+ | over 5% | 5% or less |
 | Summarisation | Vectara, else Intelligence Index | 5% or less | 10% or less | above 10% | - |
 | Questions over documents | AA-LCR, else Intelligence Index | 80%+ | 70%+ | below 70% | - |
 
-For summarisation and document questions, tier 1 also needs tier 1 in chat. Without that rule a small model with one good document score was offered to people who asked for frontier quality.
+For summarisation and document questions, a model is never placed above its chat tier. Without that rule a small model with one good document score was offered to people who asked for frontier quality.
 
 ## Scores used
 
@@ -64,7 +64,7 @@ GPT-4o mini and Qwen 3.8 27B have none of these scores.
 - **The cut-offs.** The scores are public; where to draw the lines is our call. A score just under a line is not much worse than one just above it.
 - **No Intelligence Index score.** GPT-5.4, Gemini 3.8 Flash, DeepSeek V4 Pro and GLM-5.3 are placed in tier 2 for chat. Gemini 3.8 Flash scores 1,497 and DeepSeek V4 Pro 1,459 on Text Arena (https://arena.ai/leaderboard/chat/text), and all four score 78% or more on the older Terminal-Bench 2.1 (Artificial Analysis model pages). The other unscored models are tier 3.
 - **No agentic score.** GPT-5.4, Gemini 3.8 Flash and GLM-5.3 are tier 2 on the same Terminal-Bench 2.1 evidence. Any other model without a score is tier 4, because we will not suggest an untested model for work that acts on its own.
-- **Classification.** We found no current public benchmark for it, so we use general ability and lower the bar by one band.
+- **Classification.** We found no current public benchmark for it, so we use general ability. Every model counts as strong or better, but tier 1 still needs a frontier score.
 
 ## What these scores do not tell you
 

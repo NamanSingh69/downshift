@@ -25,7 +25,7 @@ export function monthlyCost(model: Model, line: WorkloadLine, { requests, cachin
   const prefix = line.inputTokens * line.prefixShare;
   const plain = line.inputTokens * model.input + line.outputTokens * model.output;
   let cached = plain;
-  if (caching && model.cache && prefix >= model.cache.minTokens) {
+  if (model.cache && (caching || model.cache.automatic) && prefix >= model.cache.minTokens) {
     const hit = cacheHitRate(requests, model.cache.ttlMinutes);
     const prefixPrice = hit * model.cache.read + (1 - hit) * model.cache.write;
     cached = Math.min(plain, plain - prefix * model.input + prefix * prefixPrice);
@@ -60,6 +60,7 @@ export function analyseLine(line: WorkloadLine): LineResult {
   const asIs = (p: Plan): number => planCost(p, line, line.alreadyCaching, line.alreadyBatching);
   const full = (p: Plan): number => planCost(p, line, true, true);
   const alone = (main: Model): Plan => ({ main, easy: null });
+  const meetsNeed = (m: Model): boolean => tierFor(m.id, line.task).tier <= limit;
   const start = asIs(alone(current));
 
   // 1. Downgrade. Judge models by the bill after every discount, but only accept one that is no dearer from day one.
@@ -69,10 +70,11 @@ export function analyseLine(line: WorkloadLine): LineResult {
   }
   if (!worthIt(full(alone(current)), full(alone(main)))) main = current;
 
-  // 2. Routing: easy requests go one tier down, if that is still an acceptable model and really cheaper.
+  // 2. Routing: easy requests go one tier down if that is really cheaper. Never for "must stay frontier", and
+  // "cheapest" already sends everything to the cheapest suitable model.
   let plan = alone(main);
-  if (limit < 3) {
-    for (const easy of candidates(line, (limit + 1) as Tier)) {
+  if (limit === 2 && meetsNeed(main)) {
+    for (const easy of candidates(line, 3)) {
       const p: Plan = { main, easy };
       if (easy.id !== main.id && asIs(p) <= asIs(alone(main)) && full(p) < full(plan) - 1e-12) plan = p;
     }
@@ -93,10 +95,11 @@ export function analyseLine(line: WorkloadLine): LineResult {
     running = steps[lever];
   }
 
+  const options = topOptions(line, limit);
   return {
     line, currentCost: start, optimisedCost: running, savings,
     recommendedModelId: plan.main.id, routedModelId: plan.easy?.id ?? null,
-    options: topOptions(line, limit), reason: explain(line, current, plan, savings, start),
+    options, reason: explain(line, current, plan, savings, start, meetsNeed(plan.main) ? null : options[0]),
   };
 }
 
@@ -110,7 +113,8 @@ function topOptions(line: WorkloadLine, limit: Tier): Option[] {
     .slice(0, 3);
 }
 
-function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record<Lever, number>, start: number): string {
+/** `better` is set when the kept model is below the chosen quality: the cheapest one that is not, even if it costs more. */
+function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record<Lever, number>, start: number, better: Option | null | undefined): string {
   const parts: string[] = [];
   if (plan.main.id !== current.id) {
     parts.push(`${plan.main.name} is in the ${TIER_NAME[tierFor(plan.main.id, line.task).tier]} group for this task and costs less`);
@@ -119,6 +123,10 @@ function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record
   const notable = Math.max(MIN_SWITCH_USD, start * 0.01);
   if (savings.caching >= notable) parts.push("the repeated part of your prompt can be cached");
   if (savings.batch >= notable) parts.push("work that can wait can use batch pricing");
+  if (better) {
+    const cost = better.monthlyCost.toLocaleString("en-US", { style: "currency", currency: "USD" });
+    parts.unshift(`${current.name} is below the quality you chose for this task. The cheapest model that meets it is ${getModel(better.modelId).name}, for ${cost} a month`);
+  }
   if (parts.length === 0) return `${current.name} is already a good fit. We found nothing worth changing.`;
   const text = parts.join("; ");
   return `${text[0]?.toUpperCase()}${text.slice(1)}.`;

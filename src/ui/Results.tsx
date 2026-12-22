@@ -3,7 +3,7 @@ import { getModel } from "../engine/models";
 import { ROUTED_SHARE } from "../engine/cost";
 import { tierFor } from "../engine/tiers";
 import { LEVERS, type LineResult, type Report } from "../engine/types";
-import { EFFICIENT_BELOW } from "../shared/thresholds";
+import { EFFICIENT_BELOW, isLean } from "../shared/thresholds";
 import { LEVER_LABEL, TIER_LABEL, percent, usd } from "./labels";
 
 type Sub = "h2" | "h3";
@@ -41,7 +41,7 @@ function LineCard({ r, sub: Sub }: { r: LineResult; sub: Sub }) {
         <span>{next.name}{r.routedModelId && <> plus {getModel(r.routedModelId).name} for {Math.round(ROUTED_SHARE * 100)}%</>} <b>{usd(r.optimisedCost)}</b></span>
       </p>
       <p>{r.reason}</p>
-      {next.note && <p className="hint">{next.note}</p>}
+      {[...new Set([now, next, ...(r.routedModelId ? [getModel(r.routedModelId)] : [])])].filter((m) => m.note).map((m) => <p key={m.id} className="hint">{m.name}: {m.note}</p>)}
       <p className="hint">The three cheapest models that meet your quality choice, with caching and batch used.</p>
       <div className="scroll" tabIndex={0} role="region" aria-label={`Best options for ${r.line.label}`}>
         <table>
@@ -62,20 +62,21 @@ function LineCard({ r, sub: Sub }: { r: LineResult; sub: Sub }) {
 
 /** "you" for the person who ran it, "they" for people who opened a shared link. */
 export function Results({ report, voice = "you", children }: { report: Report; voice?: "you" | "they"; children?: ReactNode }) {
-  const efficient = report.monthlySavings < EFFICIENT_BELOW;
+  const small = report.monthlySavings < EFFICIENT_BELOW;
+  const lean = isLean(report);
   const mine = voice === "you";
   const Heading = mine ? "h2" : "h1";
   const sub = mine ? "h3" : "h2";
   return (
     <>
-      <Heading className="figure">{efficient ? (mine ? "Your setup is already lean" : "This LLM setup is already lean") : `${mine ? "You" : "They"} could save ${usd(report.annualSavings)} a year`}</Heading>
-      {efficient && <p>We found {usd(report.monthlySavings)} a month. That is probably not worth an engineer's afternoon, so we suggest changing nothing.</p>}
+      <Heading className="figure">{lean ? (mine ? "Your setup is already lean" : "This LLM setup is already lean") : small ? "There is little money to save here" : `${mine ? "You" : "They"} could save ${usd(report.annualSavings)} a year`}</Heading>
+      {small && <p>We found {usd(report.monthlySavings)} a month. {lean ? "That is probably not worth an engineer's afternoon, so we suggest changing nothing." : "It is a large part of a small bill, so switch only if that is quick to do."}</p>}
       <dl className="headline">
         <div><dt>{mine ? "You pay now" : "Now"}</dt><dd>{usd(report.currentMonthly)}<small>a month</small></dd></div>
         <div><dt>{mine ? "You could pay" : "Could be"}</dt><dd className="good">{usd(report.optimisedMonthly)}<small>a month</small></dd></div>
         <div><dt>Saving</dt><dd>{usd(report.monthlySavings)}<small>a month, {percent(report.monthlySavings, report.currentMonthly)}</small></dd></div>
       </dl>
-      {!efficient && <p>Test before you switch: run about 50 of {mine ? "your" : "the"} real prompts through the new model and compare the answers.</p>}
+      {!lean && <p>Test before you switch: run about 50 of {mine ? "your" : "the"} real prompts through the new model and compare the answers. Models that think before answering bill that as output, so check the token counts too.</p>}
       <LeverChart report={report} sub={sub} />
       {report.lines.map((r) => <LineCard key={r.line.id} r={r} sub={sub} />)}
       {children}
@@ -84,10 +85,11 @@ export function Results({ report, voice = "you", children }: { report: Report; v
         <ul>
           <li>List prices in US dollars, checked on {getModel(report.lines[0]?.line.modelId ?? "gpt-6-luna").checked}. Taxes and private discounts are left out.</li>
           <li>Requests arrive evenly through the month. If yours are rare, caching helps less, and we count that.</li>
-          <li>Token counts stay the same after a switch. Models that think before answering bill those tokens as output, so test with your own prompts first.</li>
-          <li>Quality groups come from public benchmarks. Classification has no good public one, so we use general ability and set the bar lower.</li>
+          <li>Token counts stay the same after a switch.</li>
+          <li>OpenAI, Google, DeepSeek, Groq and Together cache repeated input by themselves, so today's bill already has that discount. It only works if the repeated part is at the start of your prompt.</li>
+          <li>Quality groups come from public benchmarks where a model has a score. Where it has none, we place it ourselves and the table says so. Classification has no good public benchmark, so we use general ability and set the bar lower below frontier.</li>
           <li>Benchmark scores were mostly measured at each model's highest effort setting.</li>
-          <li>Routing assumes {Math.round(ROUTED_SHARE * 100)}% of requests are easy enough for a model one level down.</li>
+          <li>Routing assumes {Math.round(ROUTED_SHARE * 100)}% of requests are easy enough for a model one level down. We never do that for work that must stay frontier.</li>
         </ul>
       </details>
     </>
