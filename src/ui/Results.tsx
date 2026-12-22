@@ -6,13 +6,15 @@ import { LEVERS, type LineResult, type Report } from "../engine/types";
 import { EFFICIENT_BELOW } from "../shared/thresholds";
 import { LEVER_LABEL, TIER_LABEL, percent, usd } from "./labels";
 
-function LeverChart({ report }: { report: Report }) {
+type Sub = "h2" | "h3";
+
+function LeverChart({ report, sub: Sub }: { report: Report; sub: Sub }) {
   const parts = LEVERS.map((k) => ({ key: k, value: report.savings[k] })).filter((p) => p.value >= 0.005);
   if (parts.length === 0) return null;
   const biggest = Math.max(...parts.map((p) => p.value));
   return (
     <section aria-labelledby="levers">
-      <h3 id="levers">Where the saving comes from</h3>
+      <Sub id="levers" className="sub">Where the saving comes from</Sub>
       <dl className="levers">
         {parts.map((p) => (
           <div key={p.key}>
@@ -27,13 +29,13 @@ function LeverChart({ report }: { report: Report }) {
   );
 }
 
-function LineCard({ r }: { r: LineResult }) {
+function LineCard({ r, sub: Sub }: { r: LineResult; sub: Sub }) {
   const now = getModel(r.line.modelId);
   const next = getModel(r.recommendedModelId);
   const mine = tierFor(now.id, r.line.task);
   return (
     <article className="card">
-      <h3>{r.line.label}</h3>
+      <Sub className="sub">{r.line.label}</Sub>
       <p className="change">
         <span>{now.name} <b>{usd(r.currentCost)}</b></span><span aria-hidden="true">→</span><span className="sr">changes to</span>
         <span>{next.name}{r.routedModelId && <> plus {getModel(r.routedModelId).name} for {Math.round(ROUTED_SHARE * 100)}%</>} <b>{usd(r.optimisedCost)}</b></span>
@@ -63,6 +65,7 @@ export function Results({ report, voice = "you", children }: { report: Report; v
   const efficient = report.monthlySavings < EFFICIENT_BELOW;
   const mine = voice === "you";
   const Heading = mine ? "h2" : "h1";
+  const sub = mine ? "h3" : "h2";
   return (
     <>
       <Heading className="figure">{efficient ? (mine ? "Your setup is already lean" : "This LLM setup is already lean") : `${mine ? "You" : "They"} could save ${usd(report.annualSavings)} a year`}</Heading>
@@ -73,8 +76,8 @@ export function Results({ report, voice = "you", children }: { report: Report; v
         <div><dt>Saving</dt><dd>{usd(report.monthlySavings)}<small>a month, {percent(report.monthlySavings, report.currentMonthly)}</small></dd></div>
       </dl>
       {!efficient && <p>Test before you switch: run about 50 of {mine ? "your" : "the"} real prompts through the new model and compare the answers.</p>}
-      <LeverChart report={report} />
-      {report.lines.map((r) => <LineCard key={r.line.id} r={r} />)}
+      <LeverChart report={report} sub={sub} />
+      {report.lines.map((r) => <LineCard key={r.line.id} r={r} sub={sub} />)}
       {children}
       <details>
         <summary>What these numbers assume</summary>
