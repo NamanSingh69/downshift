@@ -55,4 +55,4 @@ npm run build && npx wrangler deploy
 
 ## More
 
-[Architecture](ARCHITECTURE.md) · [Prompts](PROMPTS.md) · [Tests](TESTS.md) · [Go-to-market](GTM.md) · [Unit economics](UNIT_ECONOMICS.md) · [Landing copy](LANDING_COPY.md) · [Customer conversations](CUSTOMER_CONVERSATIONS.md) · [Build log](BUILD_LOG.md) · [Retro](RETRO.md)
+[Architecture](ARCHITECTURE.md) · [Prompts](PROMPTS.md) · [Tests](TESTS.md) · [Go-to-market](GTM.md) · [Unit economics](UNIT_ECONOMICS.md) · [Landing copy](LANDING_COPY.md) · [Customer conversations](CUSTOMER_CONVERSATIONS.md) · [Public evidence](PUBLIC_EVIDENCE.md) · [Build log](BUILD_LOG.md) · [Retro](RETRO.md)
