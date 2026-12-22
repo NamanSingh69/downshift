@@ -1,6 +1,6 @@
 # Tests
 
-50 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+57 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -38,12 +38,20 @@ PRICING_SOURCES.md matches the prices in the code.
 Turning a sentence into workloads: checking the AI answer, marking guesses, limits, and the way back to the form.
 
 - checking what the model returns: accepts a valid answer and converts percentages to shares
-- checking what the model returns: rejects %s
+- checking what the model returns: rejects text that is not JSON
+- checking what the model returns: rejects a model we do not know
+- checking what the model returns: rejects negative requests
+- checking what the model returns: rejects a share above 100%
+- checking what the model returns: rejects a missing field
+- checking what the model returns: rejects no workload at all
+- checking what the model returns: rejects too many lines
 - checking what the model returns: marks token counts as guessed when the user never mentioned tokens, even if the model claims otherwise
 - checking what the model returns: marks a volume as guessed when that number is not in the text
 - checking what the model returns: marks the repeated share as guessed unless the user gave a percentage
 - POST /api/intake: returns lines the form can use
-- POST /api/intake: sends the user to the form when %s
+- POST /api/intake: sends the user to the form when the provider fails
+- POST /api/intake: sends the user to the form when the call times out
+- POST /api/intake: sends the user to the form when the answer is invalid
 - POST /api/intake: tries once more when the provider is overloaded, and never more than that
 - POST /api/intake: works without a key: says so and calls nobody
 - POST /api/intake: stops one address after its hourly limit, and everyone at the daily cap
@@ -63,7 +71,6 @@ Saved reports, public pages, the preview picture, sign-ups, email, limits and pr
 - link preview: keeps huge figures short enough for the picture
 - sign-up: stores the lead and sends one email with the link, even if the button is pressed twice
 - sign-up: keeps the lead and tells the truth when email is off or fails
-- sign-up: extra
 - sign-up: tries the email again on a second sign-up if the first one failed
 - sign-up: counts one home network as one visitor, also on IPv6
 - sign-up: ignores bots that fill the hidden field
