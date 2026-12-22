@@ -1,0 +1,117 @@
+import { inflateSync } from "node:zlib";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { analyse } from "../src/engine/cost";
+import type { Report, WorkloadLine } from "../src/engine/types";
+import { exampleLines } from "../src/shared/storage";
+import { LEADS_PER_IP } from "../worker/config";
+import { app } from "../worker/index";
+import { compactUsd } from "../worker/og";
+import { post, testEnv } from "./helpers";
+
+const big = (): WorkloadLine[] => exampleLines().map((l) => ({ ...l, modelId: "gpt-6.3-astra", label: "Acme Corp secret bot" }));
+type TestEnv = ReturnType<typeof testEnv>;
+async function create(env: TestEnv, lines = big()): Promise<string> {
+  const res = await app.request("/api/reports", post({ lines }), env);
+  expect(res.status).toBe(201);
+  return ((await res.json()) as { id: string }).id;
+}
+const lead = (reportId: string, extra = {}) => ({ reportId, kind: "report", email: "ada@acme.example", company: "Acme Corp", ...extra });
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("reports", () => {
+  it("calculates on the server and returns the same numbers as the engine", async () => {
+    const env = testEnv();
+    const id = await create(env);
+    const got = (await (await app.request(`/api/reports/${id}`, {}, env)).json()) as Report;
+    expect(got.annualSavings).toBeCloseTo(analyse(big()).annualSavings, 6);
+  });
+  it("shows no email, company or workload name anywhere in public", async () => {
+    const env = testEnv();
+    const id = await create(env);
+    expect((await app.request("/api/leads", post(lead(id)), env)).status).toBe(201);
+    for (const path of [`/api/reports/${id}`, `/r/${id}`]) {
+      const body = await (await app.request(path, {}, env)).text();
+      expect(body).not.toMatch(/acme|ada@/i);
+    }
+  });
+  it("answers 404 for unknown reports", async () => {
+    const env = testEnv();
+    expect((await app.request("/api/reports/AAAAAAAAAAAA", {}, env)).status).toBe(404);
+    expect((await app.request("/r/AAAAAAAAAAAA", {}, env)).status).toBe(404);
+    expect((await app.request("/og/AAAAAAAAAAAA.png", {}, env)).status).toBe(404);
+  });
+  it("rejects an invalid workload", async () => {
+    const res = await app.request("/api/reports", post({ lines: [{ ...big()[0], requestsPerMonth: -1 }] }), testEnv());
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("link preview", () => {
+  it("puts the saving in the page title and points to its own image", async () => {
+    const env = testEnv();
+    const id = await create(env);
+    const html = await (await app.request(`https://x.test/r/${id}`, {}, env)).text();
+    expect(html).toMatch(/<meta property="og:title" content="[^"]*\$[\d,]+[^"]*"/);
+    expect(html).toContain(`<meta property="og:image" content="https://x.test/og/${id}.png"`);
+    expect(html).toContain('name="twitter:card" content="summary_large_image"');
+    expect(html.match(/<title>/g)).toHaveLength(1);
+  });
+  it("draws a valid 1200 by 630 PNG that differs with the figure", async () => {
+    const env = testEnv();
+    const pngs = [];
+    for (const lines of [big(), big().map((l) => ({ ...l, requestsPerMonth: 90_000 }))]) {
+      const res = await app.request(`/og/${await create(env, lines)}.png`, {}, env);
+      expect(res.headers.get("content-type")).toBe("image/png");
+      pngs.push(Buffer.from(await res.arrayBuffer()));
+    }
+    const [a, b] = pngs as [Buffer, Buffer];
+    expect(a.subarray(1, 4).toString()).toBe("PNG");
+    expect([a.readUInt32BE(16), a.readUInt32BE(20)]).toEqual([1200, 630]);
+    const at = a.indexOf("IDAT");
+    expect(inflateSync(a.subarray(at + 4, at + 4 + a.readUInt32BE(at - 4)))).toHaveLength(630 * 601);
+    expect(a.equals(b)).toBe(false);
+  });
+  it("keeps huge figures short enough for the picture", () => {
+    expect([19072.4, 999_999.4, 1_250_000, 3.2e9].map(compactUsd)).toEqual(["$19,072", "$999,999", "$1.3M", "$3.2B"]);
+  });
+});
+
+describe("sign-up", () => {
+  it("stores the lead and sends one email with the link, even if the button is pressed twice", async () => {
+    const fetcher = vi.fn(async (_url: string, _init: RequestInit) => new Response("{}"));
+    vi.stubGlobal("fetch", fetcher);
+    const env = testEnv({ RESEND_API_KEY: "k", MAIL_FROM: "Downshift <hi@x.test>" });
+    const id = await create(env);
+    for (let i = 0; i < 2; i++) expect((await app.request("https://x.test/api/leads", post(lead(id)), env)).status).toBe(201);
+    expect(env.DB.all("SELECT * FROM leads")).toHaveLength(1);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const sent = String(fetcher.mock.calls[0]?.[1].body);
+    expect(sent).toContain(`https://x.test/r/${id}`);
+    expect(sent).not.toContain("Acme");
+  });
+  it("keeps the lead and tells the truth when email is off or fails", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 500 })));
+    for (const extra of [{}, { RESEND_API_KEY: "k", MAIL_FROM: "x@x.test" }]) {
+      const env = testEnv(extra);
+      const res = await app.request("/api/leads", post(lead(await create(env))), env);
+      expect(await res.json()).toEqual({ emailed: false });
+      const again = await app.request("/api/leads", post(lead(String(env.DB.all("SELECT id FROM reports")[0]?.id))), env);
+      expect(await again.json()).toEqual({ emailed: false });
+      expect(env.DB.all("SELECT * FROM leads")).toHaveLength(1);
+    }
+  });
+  it("ignores bots that fill the hidden field", async () => {
+    const env = testEnv();
+    const res = await app.request("/api/leads", post(lead(await create(env), { website: "spam.example" })), env);
+    expect(res.status).toBe(201);
+    expect(env.DB.all("SELECT * FROM leads")).toHaveLength(0);
+  });
+  it("limits sign-ups per address and never stores the raw IP", async () => {
+    const env = testEnv();
+    const id = await create(env);
+    for (let i = 0; i < LEADS_PER_IP; i++) await app.request("/api/leads", post(lead(id, { email: `a${i}@x.example` })), env);
+    expect((await app.request("/api/leads", post(lead(id, { email: "z@x.example" })), env)).status).toBe(429);
+    expect(JSON.stringify(env.DB.all("SELECT * FROM counters"))).not.toContain("1.2.3.4");
+  });
+});

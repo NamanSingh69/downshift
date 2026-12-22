@@ -1,0 +1,68 @@
+import { z } from "zod";
+import { INFERABLE, MAX_LINES, draftSchema, lineSchema, type DraftLine, type Inferable } from "../src/shared/schema";
+import { INTAKE_TIMEOUT_MS } from "./config";
+import { INTAKE_MODEL, RESPONSE_SCHEMA, SYSTEM_PROMPT } from "./prompt";
+
+const percent = z.number().min(0).max(100);
+const answerSchema = z.object({
+  lines: z
+    .array(lineSchema.omit({ id: true, prefixShare: true, batchShare: true }).extend({ prefixPercent: percent, batchPercent: percent, inferred: z.array(z.string()) }))
+    .min(1)
+    .max(MAX_LINES),
+});
+
+/** Checks the model's answer. Returns null when any part of it is not usable: we never repair or half-accept it. */
+export function parseIntake(raw: string, userText: string): DraftLine[] | null {
+  let json: unknown;
+  try { json = JSON.parse(raw); } catch { return null; }
+  const answer = answerSchema.safeParse(json);
+  if (!answer.success) return null;
+  return answer.data.lines.map(({ prefixPercent, batchPercent, inferred, ...line }) => {
+    const named = new Set(inferred.map((f) => f.replace("Percent", "Share")));
+    // Do not rely on the model's own claim here: nobody states a token count or a share without these words.
+    if (!/token/i.test(userText)) named.add("inputTokens").add("outputTokens");
+    if (!/%|percent/i.test(userText)) named.add("prefixShare");
+    return draftSchema.parse({
+      ...line, id: crypto.randomUUID(), prefixShare: prefixPercent / 100, batchShare: batchPercent / 100,
+      inferred: INFERABLE.filter((f: Inferable) => named.has(f)),
+    });
+  });
+}
+
+const geminiReply = z.object({
+  candidates: z.array(z.object({ content: z.object({ parts: z.array(z.object({ text: z.string().optional() })) }) })).min(1),
+});
+
+/** One answered call per visitor action. Only a 503 (overloaded, not billed) is tried once more, inside the same time limit. */
+export async function readWorkload(text: string, apiKey: string): Promise<DraftLine[] | null> {
+  try {
+    const deadline = AbortSignal.timeout(INTAKE_TIMEOUT_MS);
+    const call = (): Promise<Response> => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${INTAKE_MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+      signal: deadline,
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: "user", parts: [{ text }] }],
+        generationConfig: { temperature: 0, maxOutputTokens: 2_048, responseMimeType: "application/json", responseJsonSchema: RESPONSE_SCHEMA },
+      }),
+    });
+    let res = await call();
+    if (res.status === 503) {
+      await new Promise((done) => setTimeout(done, 700));
+      res = await call();
+    }
+    if (!res.ok) {
+      console.error("intake: provider answered", res.status);
+      return null;
+    }
+    const reply = geminiReply.safeParse(await res.json());
+    const raw = reply.success ? (reply.data.candidates[0]?.content.parts ?? []).map((p) => p.text ?? "").join("") : "";
+    const lines = parseIntake(raw, text);
+    if (!lines) console.error("intake: answer failed validation");
+    return lines;
+  } catch (e) {
+    console.error("intake: call failed", e instanceof Error ? e.name : "unknown");
+    return null;
+  }
+}

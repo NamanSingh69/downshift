@@ -25,3 +25,10 @@ export const lineSchema = z.object({
 }) satisfies z.ZodType<WorkloadLine>;
 
 export const workloadSchema = z.array(lineSchema).min(1).max(MAX_LINES);
+
+/** Fields the AI intake may have guessed. The form marks them until the user edits them. */
+export const INFERABLE = ["modelId", "requestsPerMonth", "inputTokens", "outputTokens", "task", "quality", "prefixShare", "batchShare"] as const;
+export type Inferable = (typeof INFERABLE)[number];
+
+export const draftSchema = lineSchema.extend({ inferred: z.array(z.enum(INFERABLE)).optional() });
+export type DraftLine = z.infer<typeof draftSchema>;
