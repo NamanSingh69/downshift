@@ -11,3 +11,15 @@
 **Stuck on:** Two results looked wrong in testing. Small models were offered for "must stay frontier" document work because one benchmark was high; tier 1 now also needs frontier general ability. The Meterline offer read "take another $2.13 off" after a big saving, so it now leads with what a commitment saves people who cannot switch models. An independent review then found the biggest mistake: the app charged OpenAI users for uncached prompts and sold them the caching they already have. That is fixed. The free Gemini limit of 500 calls a day ran out while testing, which showed that the way back to the form works.
 
 **Tomorrow:** Test the text box on the live site again when the free Gemini limit resets, and say "limit reached" when that is the reason it fails. First customer conversations, and change the product based on what people say.
+
+## Day 2 — 2026-12-23
+
+**Hours worked:** About 1.5, in two night sessions, about 01:10 to 02:20 and 03:30 to 03:50. This is the length of the Claude Code sessions, as on day 1.
+
+**Shipped today:** The text box now says why it could not read a description. When Google's daily free limit is used up it says so, and when only the limit for this minute is reached it asks the visitor to try again in a minute. Before this, both cases said "We could not turn that into numbers", which blamed the visitor's text. Two new tests cover it, 59 in total. The customer document now uses public accounts from people with large LLM bills, with links, and says plainly that they are not conversations.
+
+**Learned:** Gemini answers 429 for both limits. The name of the limit inside the answer is what tells the day apart from the minute.
+
+**Stuck on:** No live customer conversations took place, so nothing here has been tested on a real buyer.
+
+**Tomorrow:** Read the public accounts again for the one thing the calculator misses most, and change the product for it.
