@@ -71,4 +71,6 @@ export interface Report {
   savings: Record<Lever, number>;
   /** Extra saving from a 20% commitment on what is left. Never part of the headline. */
   commitmentExtra: number;
+  /** What the same commitment saves someone who changes nothing. An alternative to the headline, not an addition. */
+  commitmentInstead: number;
 }

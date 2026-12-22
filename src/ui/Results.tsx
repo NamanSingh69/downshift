@@ -1,0 +1,90 @@
+import { getModel } from "../engine/models";
+import { ROUTED_SHARE } from "../engine/cost";
+import { tierFor } from "../engine/tiers";
+import { LEVERS, type LineResult, type Report } from "../engine/types";
+import { LEVER_LABEL, TIER_LABEL, percent, usd } from "./labels";
+
+function LeverChart({ report }: { report: Report }) {
+  const parts = LEVERS.map((k) => ({ key: k, value: report.savings[k] })).filter((p) => p.value >= 0.005);
+  if (parts.length === 0) return null;
+  const biggest = Math.max(...parts.map((p) => p.value));
+  return (
+    <section aria-labelledby="levers">
+      <h3 id="levers">Where the saving comes from</h3>
+      <dl className="levers">
+        {parts.map((p) => (
+          <div key={p.key}>
+            <dt>{LEVER_LABEL[p.key]}</dt>
+            <dd><span className="track" aria-hidden="true"><span className={`bar ${p.key}`} style={{ inlineSize: `${(p.value / biggest) * 100}%` }} /></span>
+              <b>{usd(p.value)}</b> <span className="hint">{percent(p.value, report.monthlySavings)}</span></dd>
+          </div>
+        ))}
+      </dl>
+      <p className="hint">Applied in this order. Each one is priced on what the step before it left, so the parts add up to the total.</p>
+    </section>
+  );
+}
+
+function LineCard({ r }: { r: LineResult }) {
+  const now = getModel(r.line.modelId);
+  const next = getModel(r.recommendedModelId);
+  const mine = tierFor(now.id, r.line.task);
+  return (
+    <article className="card">
+      <h3>{r.line.label}</h3>
+      <p className="change">
+        <span>{now.name} <b>{usd(r.currentCost)}</b></span><span aria-hidden="true">→</span><span className="sr">changes to</span>
+        <span>{next.name}{r.routedModelId && <> plus {getModel(r.routedModelId).name} for {Math.round(ROUTED_SHARE * 100)}%</>} <b>{usd(r.optimisedCost)}</b></span>
+      </p>
+      <p>{r.reason}</p>
+      {next.note && <p className="hint">{next.note}</p>}
+      <p className="hint">The three cheapest models that meet your quality choice, with caching and batch used.</p>
+      <div className="scroll" tabIndex={0} role="region" aria-label={`Best options for ${r.line.label}`}>
+        <table>
+          <thead><tr><th scope="col">Model</th><th scope="col">Per month</th><th scope="col">Quality</th><th scope="col">Trade-off</th></tr></thead>
+          <tbody>
+            {r.options.map((o) => {
+              const m = getModel(o.modelId);
+              const t = tierFor(o.modelId, r.line.task);
+              return <tr key={o.modelId}><th scope="row">{m.name}<small>{m.provider}</small></th><td>{usd(o.monthlyCost)}</td><td>{TIER_LABEL[o.tier]}</td>
+                <td>{m.id === now.id ? "The model you use now" : `${t.basis}. Yours: ${mine.basis}.`}{t.judged && " Placed by our judgement."}</td></tr>;
+            })}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  );
+}
+
+export function Results({ report }: { report: Report }) {
+  const efficient = report.monthlySavings < 50;
+  return (
+    <>
+      <h2>{efficient ? "Your setup is already lean" : `You could save ${usd(report.annualSavings)} a year`}</h2>
+      {efficient && <p>We found {usd(report.monthlySavings)} a month. That is probably not worth an engineer's afternoon.</p>}
+      <dl className="headline">
+        <div><dt>You pay now</dt><dd>{usd(report.currentMonthly)}<small>a month</small></dd></div>
+        <div><dt>You could pay</dt><dd className="good">{usd(report.optimisedMonthly)}<small>a month</small></dd></div>
+        <div><dt>Saving</dt><dd>{usd(report.monthlySavings)}<small>a month, {percent(report.monthlySavings, report.currentMonthly)}</small></dd></div>
+      </dl>
+      <LeverChart report={report} />
+      {report.lines.map((r) => <LineCard key={r.line.id} r={r} />)}
+      {report.monthlySavings >= 1000 && (
+        <aside className="card meterline">
+          <h3>Can't switch models? Save {usd(report.commitmentInstead)} a month anyway</h3>
+          <p>Meterline sells committed API capacity at a flat 20% below list price, for the models you already run. If you do make the changes above, the same 20% takes another {usd(report.commitmentExtra)} a month off. Neither figure is in the numbers at the top.</p>
+        </aside>
+      )}
+      <details>
+        <summary>What these numbers assume</summary>
+        <ul>
+          <li>List prices in US dollars, checked on {getModel(report.lines[0]?.line.modelId ?? "gpt-6-luna").checked}. Taxes and private discounts are left out.</li>
+          <li>Requests arrive evenly through the month. If yours are rare, caching helps less, and we count that.</li>
+          <li>Token counts stay the same after a switch. Models that think before answering bill those tokens as output, so test with your own prompts first.</li>
+          <li>Benchmark scores were mostly measured at each model's highest effort setting.</li>
+          <li>Routing assumes {Math.round(ROUTED_SHARE * 100)}% of requests are easy enough for a model one level down.</li>
+        </ul>
+      </details>
+    </>
+  );
+}

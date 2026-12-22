@@ -95,6 +95,7 @@ describe("recommendations", () => {
     const r = analyse([line()]);
     expect(r.monthlySavings).toBeCloseTo(r.currentMonthly - r.optimisedMonthly, 9);
     expect(r.commitmentExtra).toBeCloseTo(r.optimisedMonthly * 0.2, 9);
+    expect(r.commitmentInstead).toBeCloseTo(r.currentMonthly * 0.2, 9);
   });
 });
 

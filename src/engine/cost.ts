@@ -134,5 +134,6 @@ export function analyse(lines: readonly WorkloadLine[]): Report {
   return {
     lines: results, currentMonthly, optimisedMonthly, monthlySavings, annualSavings: monthlySavings * 12, savings,
     commitmentExtra: optimisedMonthly * COMMITMENT_DISCOUNT,
+    commitmentInstead: currentMonthly * COMMITMENT_DISCOUNT,
   };
 }
