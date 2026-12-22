@@ -1,23 +1,47 @@
 # Retro
 
-DRAFT. The facts below are from the build. NAMAN TO FILL: rewrite each answer in your own words after day 6 (150 to 400 words each) and add what you saw yourself.
+First version, 22 December 2026, after day 1. Claude Code drafted it from the commits, tests and review notes. Naman will revise it and add the self-rating after day 6.
 
 ## 1. The hardest bug
 
-Facts so far: people who asked for "must stay frontier" on document questions were offered a very small model for $15 a month instead of $2,560. All tests passed. It showed up only when printing recommendations for 30 combinations of model, task and quality and reading them. First suspect was the price table; the prices were right. The cause was the tier rule: one high score on a long-document benchmark was enough for tier 1. The fix needs tier 1 in general ability too, and a test now checks that for every model.
+People who chose "must stay frontier" for questions over documents were offered a very small model: $15 a month instead of $2,560. All tests were green, because they checked the arithmetic, and the arithmetic was right.
 
-## 2. A decision I reversed
+It showed up only when Claude Code printed the recommendation for 30 combinations of model, task and quality, and read them one by one. A saving of more than 99% for someone who had asked for frontier quality could not be right.
 
-Facts so far: the Meterline offer first showed what 20% off would add after all other savings. On a real example that read "take another $2.13 a month off", which is honest and useless. The box now leads with what a commitment saves people who cannot switch models ($320 a month in the same example), and still shows the small number.
+The first suspect was the price table. A price per thousand tokens stored as a price per million would give exactly this kind of result. The prices matched the provider's page, so that was not it.
+
+The cause was the tier rule. A model's tier for document questions came from one long-document benchmark, and this small model scores high there. One good score was enough for tier 1, although the model is far from frontier at general work.
+
+The fix: tier 1 now also needs a frontier score for general ability. A test checks that rule for every model in the list, so a new model cannot bring the bug back. The lesson is that a test of the maths does not test whether the advice makes sense.
+
+## 2. A decision that was reversed
+
+The page has a box for Meterline's offer, a discount for committing to capacity. The first version showed what 20% off would add after every other saving. That follows the rule against counting a saving twice: the discount applies only to what is left of the bill.
+
+On a real example the box then read "take another $2.13 a month off". The number was correct, and nobody would act on it. Once a workload has moved to a cheap model, there is almost nothing left to discount.
+
+What changed the decision was asking who a commitment is really for. It is not for someone who can switch to a small model. It is for a team that has to stay on its current model, because of quality, contracts or the cost of testing again. For them the same example saves $320 a month.
+
+So the box now leads with that figure and says who it applies to. The small number is still shown, because hiding it would make the offer look better than it is for everyone else. The total at the top did not change, and the savings still add up without overlap.
 
 ## 3. How the intake prompt evolved
 
-Facts so far: the input "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets" gave a calculated volume and a 60% repeated share. The model did not always mark them as guesses. Asking it more firmly was not reliable, so code now checks whether the number, the word "token" or a percentage is in the text. See PROMPTS.md.
+The input that broke the early version was: "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."
 
-## 4. How I used AI coding tools
+The answer passed the schema check and looked fine. It was still misleading. The model multiplied 40,000 chats by five replies and returned the product as the request count. It said 60% of the input repeats, a number that is nowhere in the text, and did not mark it as a guess. In one run it marked the 200,000 tickets as a guess, in another run it did not.
 
-Facts so far: Claude Code (Opus 5.6) wrote most of the code, tests and first drafts of these documents. Sonnet helpers read price and benchmark pages, and a separate reviewer looked for faults. Prices were checked again with a script against the official pages. The customer conversations, hours, learnings and ratings are not AI-written. One time it was wrong: it treated prompt caching as a saving for OpenAI users, although OpenAI caches by default. The default example showed $400 a month where the real bill is about $240. The reviewer found it by comparing the app with the provider's documentation.
+Asking more firmly in the prompt was not reliable. The fix was to stop leaving this to the model. After the answer comes back, code looks at the text itself. If the request count is not written there, it is marked as a guess. If the word "token" never appears, the token counts are marked. If there is no percentage, the repeated share is marked.
+
+A second input, "We use OpenAI for our app and the bill is too high", came back with 10,000 requests that nobody had mentioned. The prompt now states the default to use, so the guess is the same for everyone and can be read in PROMPTS.md.
+
+## 4. How AI coding tools were used
+
+Claude Code, running Opus 5.6, wrote most of the code, the tests and the first drafts of these documents, this one included. Smaller Sonnet helpers read the price and benchmark pages. A separate Opus reviewer, which had not written the code, was told to look for faults and found 12. The app itself uses Gemini 3.5 Flash-Lite, and only to read the description.
+
+They were not trusted with three things. Prices were checked again by a script against the official pages, because a model can remember an old price with full confidence. The money calculation contains no AI at all. The customer conversations have to be real, so no tool may write them.
+
+One time the tool was wrong: it treated prompt caching as a saving to offer OpenAI users. OpenAI already caches repeated input by default. The default example therefore showed a bill of about $400 a month where the real one is about $240, and then sold people something they already had. All tests passed, because they had the same wrong assumption. The reviewer found it by comparing the app with the provider's documentation. Caching is now part of today's bill for the five providers that do it by themselves.
 
 ## 5. Self-rating
 
-NAMAN TO FILL: discipline, code quality, design sense, problem-solving and product thinking, 1 to 10, one sentence each.
+Not rated yet. Naman will rate discipline, code quality, design sense, problem-solving and product thinking after day 6.
