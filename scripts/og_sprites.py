@@ -25,7 +25,7 @@ sprites = {c: draw(c, BOLD, 190, 8) for c in "0123456789$,.MBT"}
 sprites |= {
     "logo": draw("Downshift", BOLD, 48, 0),
     "saveTop": draw("This LLM bill could drop by", BOLD, 56, 0),
-    "saveBottom": draw("a year, with the same work done", PLAIN, 48, 0),
+    "saveBottom": draw("a year, at the quality it needs", PLAIN, 48, 0),
     "leanTop": draw("This LLM setup", BOLD, 110, 0),
     "leanBottom": draw("is already lean", BOLD, 110, 8),
     "footer": draw("Check yours. Free, no login.", PLAIN, 40, 0),

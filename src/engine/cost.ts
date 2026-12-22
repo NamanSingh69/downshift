@@ -10,6 +10,7 @@ export const COMMITMENT_DISCOUNT = 0.2;
 export const MIN_SWITCH_SHARE = 0.05;
 export const MIN_SWITCH_USD = 1;
 
+const TIER_NAME: Record<Tier, string> = { 1: "frontier", 2: "strong", 3: "basic", 4: "unsuitable" };
 const TIER_LIMIT: Record<Quality, Tier> = { frontier: 1, "good-enough": 2, cheapest: 3 };
 
 /** Chance the previous request came recently enough to keep the cache warm, for evenly random arrivals. */
@@ -112,7 +113,7 @@ function topOptions(line: WorkloadLine, limit: Tier): Option[] {
 function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record<Lever, number>, start: number): string {
   const parts: string[] = [];
   if (plan.main.id !== current.id) {
-    parts.push(`${plan.main.name} meets the quality you asked for (${tierFor(plan.main.id, line.task).basis}) at a lower price`);
+    parts.push(`${plan.main.name} is in the ${TIER_NAME[tierFor(plan.main.id, line.task).tier]} group for this task and costs less`);
   }
   if (plan.easy) parts.push(`${Math.round(ROUTED_SHARE * 100)}% of requests can go to ${plan.easy.name}`);
   const notable = Math.max(MIN_SWITCH_USD, start * 0.01);

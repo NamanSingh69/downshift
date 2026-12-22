@@ -56,6 +56,7 @@ describe("link preview", () => {
     expect(html).toContain(`<meta property="og:image" content="https://x.test/og/${id}.png"`);
     expect(html).toContain('name="twitter:card" content="summary_large_image"');
     expect(html.match(/<title>/g)).toHaveLength(1);
+    expect(html.match(/name="description"/g)).toHaveLength(1);
   });
   it("draws a valid 1200 by 630 PNG that differs with the figure", async () => {
     const env = testEnv();
@@ -73,13 +74,13 @@ describe("link preview", () => {
     expect(a.equals(b)).toBe(false);
   });
   it("keeps huge figures short enough for the picture", () => {
-    expect([19072.4, 999_999.4, 1_250_000, 3.2e9].map(compactUsd)).toEqual(["$19,072", "$999,999", "$1.3M", "$3.2B"]);
+    expect([19072.4, 103_221.6, 999_999.4, 999_999.9, 1_250_000, 3.2e9].map(compactUsd)).toEqual(["$19,072", "$103,222", "$999,999", "$1.0M", "$1.3M", "$3.2B"]);
   });
 });
 
 describe("sign-up", () => {
   it("stores the lead and sends one email with the link, even if the button is pressed twice", async () => {
-    const fetcher = vi.fn(async (_url: string, _init: RequestInit) => new Response("{}"));
+    const fetcher = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => new Response("{}"));
     vi.stubGlobal("fetch", fetcher);
     const env = testEnv({ RESEND_API_KEY: "k", MAIL_FROM: "Downshift <hi@x.test>" });
     const id = await create(env);

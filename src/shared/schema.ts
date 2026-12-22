@@ -2,6 +2,9 @@ import { z } from "zod";
 import { isModelId } from "../engine/models";
 import { QUALITIES, TASKS, type WorkloadLine } from "../engine/types";
 
+// Zod otherwise tests whether it may build code from strings, which our security policy blocks.
+z.config({ jitless: true });
+
 export const MAX_LINES = 8;
 /** Longer prompts move some models onto a surcharge we do not model. */
 export const MAX_TOKENS = 100_000;

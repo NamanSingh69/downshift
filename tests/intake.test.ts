@@ -35,6 +35,15 @@ describe("checking what the model returns", () => {
     expect(parseIntake(JSON.stringify({ lines: [line] }), text)?.[0]?.inferred).toEqual(expect.arrayContaining(["modelId", "inputTokens", "outputTokens"]));
     expect(parseIntake(JSON.stringify({ lines: [line] }), `${text} 3000 input tokens`)?.[0]?.inferred).toEqual(["modelId", "prefixShare"]);
   });
+  it("marks a volume as guessed when that number is not in the text", () => {
+    const guessed = (requestsPerMonth: number, words: string) =>
+      parseIntake(JSON.stringify({ lines: [{ ...line, requestsPerMonth }] }), words)?.[0]?.inferred?.includes("requestsPerMonth");
+    expect(guessed(200_000, "about 40k chats a month")).toBe(true);
+    expect(guessed(40_000, "about 40k calls a month")).toBe(false);
+    expect(guessed(120_000, "120,000 requests per month")).toBe(false);
+    expect(guessed(1_500_000, "1.5 million calls monthly")).toBe(false);
+    expect(guessed(150_000, "5000 documents a night")).toBe(true);
+  });
   it("marks the repeated share as guessed unless the user gave a percentage", () => {
     expect(parseIntake(JSON.stringify({ lines: [line] }), text)?.[0]?.inferred).toContain("prefixShare");
     expect(parseIntake(JSON.stringify({ lines: [line] }), "70% of my tokens repeat")?.[0]?.inferred).not.toContain("prefixShare");

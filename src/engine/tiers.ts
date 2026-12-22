@@ -60,7 +60,7 @@ const judged = (tier: Tier, basis: string): Placement => ({ tier, basis, judged:
 
 function general(id: string, s: Scores): Placement {
   if (s.ii !== undefined) return scored(band(s.ii, 50, 30), `Intelligence Index ${s.ii}`);
-  return judged(JUDGED_GENERAL[id] ?? 3, "no Intelligence Index score, placed by judgement");
+  return judged(JUDGED_GENERAL[id] ?? 3, "No Intelligence Index score, placed by our judgement");
 }
 
 /** One good document score is not enough for "frontier": that also needs frontier general ability. */
@@ -75,14 +75,14 @@ export function tierFor(id: string, task: Task): Placement {
     case "classification": {
       // Labelling and field extraction need less than open conversation, so the bar is one band lower.
       const g = general(id, s);
-      return judged(Math.max(1, g.tier - 1) as Tier, `${g.basis}, one band easier than chat`);
+      return { ...g, tier: Math.max(1, g.tier - 1) as Tier };
     }
     case "code":
       if (s.fc !== undefined) return scored(band(s.fc, 38, 20, 5), `FrontierCode-AA ${s.fc}%`);
-      return judged(JUDGED_CODE[id] ?? 4, "no FrontierCode-AA score, placed by judgement");
+      return judged(JUDGED_CODE[id] ?? 4, "No FrontierCode-AA score, placed by our judgement");
     case "agentic":
       if (s.auto !== undefined) return scored(band(s.auto, 80, 45, 5), `AutomationBench-AA ${s.auto}%`);
-      return judged(JUDGED_AGENTIC[id] ?? 4, "no AutomationBench-AA score, placed by judgement");
+      return judged(JUDGED_AGENTIC[id] ?? 4, "No AutomationBench-AA score, placed by our judgement");
     case "summarisation":
       if (s.halluc !== undefined) {
         const g = general(id, s);

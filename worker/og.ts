@@ -11,7 +11,7 @@ const GREEN = [116, 207, 165];
 
 /** $19,072 below a million, $1.3M above it: longer figures do not fit the picture. */
 export function compactUsd(n: number): string {
-  if (n < 1e6) return `$${Math.floor(n).toLocaleString("en-US")}`;
+  if (Math.round(n) < 1e6) return `$${Math.round(n).toLocaleString("en-US")}`;
   const [size, unit] = n >= 1e12 ? [1e12, "T"] : n >= 1e9 ? [1e9, "B"] : [1e6, "M"];
   return `$${(n / size).toFixed(1)}${unit}`;
 }
@@ -68,8 +68,9 @@ export async function previewImage(annualSavings: number | null): Promise<Uint8A
     place(canvas, data, ["leanTop"], 35, 180);
     place(canvas, data, ["leanBottom"], 35, 310);
   } else {
-    place(canvas, data, ["saveTop"], 35, 155);
-    place(canvas, data, [...compactUsd(annualSavings)], 32, 200);
+    // The digits have empty space above them that would cover the line, so they go first.
+    place(canvas, data, [...compactUsd(annualSavings)], 32, 195);
+    place(canvas, data, ["saveTop"], 35, 150);
     place(canvas, data, ["saveBottom"], 35, 440);
   }
   place(canvas, data, ["footer"], 35, 545);

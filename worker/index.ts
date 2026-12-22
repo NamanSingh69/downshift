@@ -45,6 +45,8 @@ async function loadReport(c: Ctx, id: string): Promise<Report | null> {
 
 app.use("*", async (c, next) => {
   await next();
+  // Static files get the same policy from public/_headers, which does not cover answers made here.
+  c.header("content-security-policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
   c.header("x-content-type-options", "nosniff");
   c.header("referrer-policy", "strict-origin-when-cross-origin");
 });

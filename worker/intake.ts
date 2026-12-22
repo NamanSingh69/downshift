@@ -11,16 +11,26 @@ const answerSchema = z.object({
     .max(MAX_LINES),
 });
 
+const UNITS: Record<string, number> = { k: 1e3, thousand: 1e3, lakh: 1e5, m: 1e6, mn: 1e6, million: 1e6, crore: 1e7, b: 1e9, bn: 1e9, billion: 1e9 };
+
+/** Every number written in the text, with "40k" and "1.5 million" read as people mean them. */
+function numbersIn(text: string): Set<number> {
+  const found = text.toLowerCase().matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakh|mn|million|m|crore|bn|billion|b)?\b/g);
+  return new Set([...found].map(([, digits = "", unit]) => Math.round(Number(digits.replaceAll(",", "")) * (UNITS[unit ?? ""] ?? 1))));
+}
+
 /** Checks the model's answer. Returns null when any part of it is not usable: we never repair or half-accept it. */
 export function parseIntake(raw: string, userText: string): DraftLine[] | null {
   let json: unknown;
   try { json = JSON.parse(raw); } catch { return null; }
   const answer = answerSchema.safeParse(json);
   if (!answer.success) return null;
+  const stated = numbersIn(userText);
   return answer.data.lines.map(({ prefixPercent, batchPercent, inferred, ...line }) => {
     const named = new Set(inferred.map((f) => f.replace("Percent", "Share")));
     // Do not rely on the model's own claim here: nobody states a token count or a share without these words.
     if (!/token/i.test(userText)) named.add("inputTokens").add("outputTokens");
+    if (!stated.has(line.requestsPerMonth)) named.add("requestsPerMonth");
     if (!/%|percent/i.test(userText)) named.add("prefixShare");
     return draftSchema.parse({
       ...line, id: crypto.randomUUID(), prefixShare: prefixPercent / 100, batchShare: batchPercent / 100,

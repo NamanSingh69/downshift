@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import { getModel } from "../engine/models";
 import { ROUTED_SHARE } from "../engine/cost";
 import { tierFor } from "../engine/tiers";
 import { LEVERS, type LineResult, type Report } from "../engine/types";
+import { EFFICIENT_BELOW } from "../shared/thresholds";
 import { LEVER_LABEL, TIER_LABEL, percent, usd } from "./labels";
 
 function LeverChart({ report }: { report: Report }) {
@@ -47,7 +49,7 @@ function LineCard({ r }: { r: LineResult }) {
               const m = getModel(o.modelId);
               const t = tierFor(o.modelId, r.line.task);
               return <tr key={o.modelId}><th scope="row">{m.name}<small>{m.provider}</small></th><td>{usd(o.monthlyCost)}</td><td>{TIER_LABEL[o.tier]}</td>
-                <td>{m.id === now.id ? "The model you use now" : `${t.basis}. Yours: ${mine.basis}.`}{t.judged && " Placed by our judgement."}</td></tr>;
+                <td>{m.id === now.id ? "The model you use now" : `${t.basis}. Yours: ${mine.basis}.`}</td></tr>;
             })}
           </tbody>
         </table>
@@ -56,31 +58,31 @@ function LineCard({ r }: { r: LineResult }) {
   );
 }
 
-export function Results({ report }: { report: Report }) {
-  const efficient = report.monthlySavings < 50;
+/** "you" for the person who ran it, "they" for people who opened a shared link. */
+export function Results({ report, voice = "you", children }: { report: Report; voice?: "you" | "they"; children?: ReactNode }) {
+  const efficient = report.monthlySavings < EFFICIENT_BELOW;
+  const mine = voice === "you";
+  const Heading = mine ? "h2" : "h1";
   return (
     <>
-      <h2>{efficient ? "Your setup is already lean" : `You could save ${usd(report.annualSavings)} a year`}</h2>
-      {efficient && <p>We found {usd(report.monthlySavings)} a month. That is probably not worth an engineer's afternoon.</p>}
+      <Heading className="figure">{efficient ? (mine ? "Your setup is already lean" : "This LLM setup is already lean") : `${mine ? "You" : "They"} could save ${usd(report.annualSavings)} a year`}</Heading>
+      {efficient && <p>We found {usd(report.monthlySavings)} a month. That is probably not worth an engineer's afternoon, so we suggest changing nothing.</p>}
       <dl className="headline">
-        <div><dt>You pay now</dt><dd>{usd(report.currentMonthly)}<small>a month</small></dd></div>
-        <div><dt>You could pay</dt><dd className="good">{usd(report.optimisedMonthly)}<small>a month</small></dd></div>
+        <div><dt>{mine ? "You pay now" : "Now"}</dt><dd>{usd(report.currentMonthly)}<small>a month</small></dd></div>
+        <div><dt>{mine ? "You could pay" : "Could be"}</dt><dd className="good">{usd(report.optimisedMonthly)}<small>a month</small></dd></div>
         <div><dt>Saving</dt><dd>{usd(report.monthlySavings)}<small>a month, {percent(report.monthlySavings, report.currentMonthly)}</small></dd></div>
       </dl>
+      {!efficient && <p>Test before you switch: run about 50 of {mine ? "your" : "the"} real prompts through the new model and compare the answers.</p>}
       <LeverChart report={report} />
       {report.lines.map((r) => <LineCard key={r.line.id} r={r} />)}
-      {report.monthlySavings >= 1000 && (
-        <aside className="card meterline">
-          <h3>Can't switch models? Save {usd(report.commitmentInstead)} a month anyway</h3>
-          <p>Meterline sells committed API capacity at a flat 20% below list price, for the models you already run. If you do make the changes above, the same 20% takes another {usd(report.commitmentExtra)} a month off. Neither figure is in the numbers at the top.</p>
-        </aside>
-      )}
+      {children}
       <details>
         <summary>What these numbers assume</summary>
         <ul>
           <li>List prices in US dollars, checked on {getModel(report.lines[0]?.line.modelId ?? "gpt-6-luna").checked}. Taxes and private discounts are left out.</li>
           <li>Requests arrive evenly through the month. If yours are rare, caching helps less, and we count that.</li>
           <li>Token counts stay the same after a switch. Models that think before answering bill those tokens as output, so test with your own prompts first.</li>
+          <li>Quality groups come from public benchmarks. Classification has no good public one, so we use general ability and set the bar lower.</li>
           <li>Benchmark scores were mostly measured at each model's highest effort setting.</li>
           <li>Routing assumes {Math.round(ROUTED_SHARE * 100)}% of requests are easy enough for a model one level down.</li>
         </ul>
