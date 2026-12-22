@@ -1,6 +1,6 @@
 /** npm run docs:tests : writes TESTS.md from the tests themselves, so the list is never out of date. */
 import { execSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const ABOUT: Record<string, string> = {
   "cost.test.ts": "The cost engine: prices, each saving, no double counting, what may be recommended, and the price data itself.",
@@ -11,7 +11,8 @@ const ABOUT: Record<string, string> = {
 };
 interface Run { testResults: { name: string; assertionResults: { ancestorTitles: string[]; title: string }[] }[] }
 // A real run, because `vitest list` leaves out tests that are made from a table.
-const run = JSON.parse(execSync("npx vitest run --reporter=json", { encoding: "utf8" })) as Run;
+execSync("npx vitest run --reporter=json --outputFile=.vitest/tests.json", { stdio: "ignore" });
+const run = JSON.parse(readFileSync(".vitest/tests.json", "utf8")) as Run;
 const found = run.testResults
   .flatMap((f) => f.assertionResults.map((t) => ({ file: f.name, name: [...t.ancestorTitles, t.title].join(": ") })))
   .sort((a, b) => a.file.localeCompare(b.file));
