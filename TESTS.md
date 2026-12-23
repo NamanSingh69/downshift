@@ -1,6 +1,6 @@
 # Tests
 
-59 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+61 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -17,6 +17,7 @@ The cost engine: prices, each saving, no double counting, what may be recommende
 - batch: does not stack batch with caching on Groq, whose docs say the discounts do not combine
 - no double counting: makes the levers add up to exactly the total saving, for every model, task and quality
 - no double counting: values caching on the replacement model, not on the model it just replaced
+- recommendations: does not keep a model when the table beside it shows a clearly cheaper one
 - recommendations: never recommends a model below the tier the user asked for, or a preview model
 - recommendations: sends no request below frontier when the user says it must stay frontier
 - recommendations: says so when the current model is below the chosen quality, and names one that meets it
@@ -58,6 +59,7 @@ Turning a sentence into workloads: checking the AI answer, marking guesses, limi
 - POST /api/intake: works without a key: says so and calls nobody
 - POST /api/intake: stops one address after its hourly limit, and everyone at the daily cap
 - POST /api/intake: refuses very long text before it reaches the model
+- POST /api/intake: marks the volume as a guess when the number in the text was money or a daily figure
 
 ## tests/reports.test.ts
 

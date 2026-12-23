@@ -93,7 +93,10 @@ app.get(`/api/reports/:id{${ID}}`, async (c) => {
 
 app.post("/api/leads", async (c) => {
   const body = await read(c, leadRequest);
-  if (!body) return c.json({ error: "Please check the email address." }, 400);
+  if (!body) {
+    const mail = leadRequest.pick({ email: true }).safeParse(await c.req.json().catch(() => null));
+    return c.json({ error: mail.success ? "Some details are not valid. Please check the form." : "Please check the email address." }, 400);
+  }
   if (body.website) return c.json({ emailed: true }, 201);
   if (!(await allow(c.env.DB, `lead:${await visitor(c)}`, cfg.LEADS_PER_IP, cfg.HOUR))) return c.json({ error: "Too many sign-ups from you this hour. Your link still works." }, 429);
   if (!(await loadReport(c, body.reportId))) return c.json({ error: "We have no report at this address." }, 404);

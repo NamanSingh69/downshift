@@ -81,6 +81,19 @@ describe("no double counting", () => {
 });
 
 describe("recommendations", () => {
+  it("does not keep a model when the table beside it shows a clearly cheaper one", () => {
+    const r = analyseLine(line({ modelId: "gpt-4o-mini", requestsPerMonth: 100_000, inputTokens: 9_000, prefixShare: 0.9, batchShare: 1, alreadyCaching: true }));
+    expect(r.options.length).toBeGreaterThan(0);
+    for (const modelId of ["gpt-4o-mini", "claude-opus-5-6", "gemini-4-flash"].filter((id) => MODELS.some((m) => m.id === id)))
+      for (const task of TASKS) for (const quality of QUALITIES) for (const batchShare of [0, 0.5, 1]) for (const prefixShare of [0, 0.5, 0.95])
+        for (const inputTokens of [500, 5_000, 50_000]) for (const requestsPerMonth of [2_000, 200_000]) {
+          const x = analyseLine(line({ modelId, task, quality, batchShare, prefixShare, inputTokens, requestsPerMonth }));
+          const best = x.options[0]?.monthlyCost ?? Infinity;
+          expect(x.optimisedCost - best).toBeLessThan(Math.max(1, x.optimisedCost * 0.05) + 1e-9);
+          for (const k of LEVERS) expect(x.savings[k]).toBeGreaterThanOrEqual(-1e-9);
+          expect(LEVERS.reduce((s, k) => s + x.savings[k], 0)).toBeCloseTo(x.currentCost - x.optimisedCost, 6);
+        }
+  });
   it("never recommends a model below the tier the user asked for, or a preview model", () => {
     const limit = { frontier: 1, "good-enough": 2, cheapest: 3 } as const;
     for (const m of MODELS) for (const task of TASKS) for (const quality of QUALITIES) {

@@ -63,10 +63,10 @@ export function analyseLine(line: WorkloadLine): LineResult {
   const meetsNeed = (m: Model): boolean => tierFor(m.id, line.task).tier <= limit;
   const start = asIs(alone(current));
 
-  // 1. Downgrade. Judge models by the bill after every discount, but only accept one that is no dearer from day one.
+  // 1. Downgrade. Judge models by the bill after every discount, as the table on the page does, against today's bill.
   let main = current;
   for (const m of candidates(line, limit)) {
-    if (asIs(alone(m)) <= start && full(alone(m)) < full(alone(main)) - 1e-12) main = m;
+    if (full(alone(m)) <= start && full(alone(m)) < full(alone(main)) - 1e-12) main = m;
   }
   if (!worthIt(full(alone(current)), full(alone(main)))) main = current;
 
@@ -82,6 +82,8 @@ export function analyseLine(line: WorkloadLine): LineResult {
   }
 
   // 3 and 4. Caching, then batch, each priced on the models chosen above. Differences of one running total cannot double-count.
+  // A cheaper model that only pays off with its discounts on starts out dearer than today. That extra comes off the
+  // discount that makes up for it, so no part is negative and the parts still add up.
   const steps: Record<Lever, number> = {
     downgrade: asIs(alone(main)),
     routing: asIs(plan),
@@ -91,15 +93,16 @@ export function analyseLine(line: WorkloadLine): LineResult {
   const savings = {} as Record<Lever, number>;
   let running = start;
   for (const lever of LEVERS) {
-    savings[lever] = running - steps[lever];
-    running = steps[lever];
+    const next = Math.min(running, steps[lever]);
+    savings[lever] = running - next;
+    running = next;
   }
 
   const options = topOptions(line, limit);
   return {
     line, currentCost: start, optimisedCost: running, savings,
     recommendedModelId: plan.main.id, routedModelId: plan.easy?.id ?? null,
-    options, reason: explain(line, current, plan, savings, start, meetsNeed(plan.main) ? null : options[0]),
+    options, reason: explain(line, current, plan, savings, start, steps.downgrade > start, meetsNeed(plan.main) ? null : options[0]),
   };
 }
 
@@ -114,10 +117,10 @@ function topOptions(line: WorkloadLine, limit: Tier): Option[] {
 }
 
 /** `better` is set when the kept model is below the chosen quality: the cheapest one that is not, even if it costs more. */
-function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record<Lever, number>, start: number, better: Option | null | undefined): string {
+function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record<Lever, number>, start: number, needsDiscounts: boolean, better: Option | null | undefined): string {
   const parts: string[] = [];
   if (plan.main.id !== current.id) {
-    parts.push(`${plan.main.name} is in the ${TIER_NAME[tierFor(plan.main.id, line.task).tier]} group for this task and costs less`);
+    parts.push(`${plan.main.name} is in the ${TIER_NAME[tierFor(plan.main.id, line.task).tier]} group for this task and costs less${needsDiscounts ? " once the changes below are on" : ""}`);
   }
   if (plan.easy) parts.push(`${Math.round(ROUTED_SHARE * 100)}% of requests can go to ${plan.easy.name}`);
   const notable = Math.max(MIN_SWITCH_USD, start * 0.01);

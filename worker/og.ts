@@ -12,7 +12,7 @@ const GREEN = [116, 207, 165];
 /** $19,072 below a million, $1.3M above it: longer figures do not fit the picture. */
 export function compactUsd(n: number): string {
   if (Math.round(n) < 1e6) return `$${Math.round(n).toLocaleString("en-US")}`;
-  const [size, unit] = n >= 1e12 ? [1e12, "T"] : n >= 1e9 ? [1e9, "B"] : [1e6, "M"];
+  const [size, unit] = n >= 999.95e9 ? [1e12, "T"] : n >= 999.95e6 ? [1e9, "B"] : [1e6, "M"]; // rounded first, so never $1000.0M
   return `$${(n / size).toFixed(1)}${unit}`;
 }
 

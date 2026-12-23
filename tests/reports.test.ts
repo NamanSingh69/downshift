@@ -31,6 +31,11 @@ describe("reports", () => {
     const env = testEnv();
     const id = await create(env);
     expect((await app.request("/api/leads", post(lead(id)), env)).status).toBe(201);
+    const wrong = await app.request("/api/leads", post({ ...lead(id), spendBand: null }), env);
+    expect(wrong.status).toBe(400);
+    expect(((await wrong.json()) as { error: string }).error).not.toMatch(/email/i);
+    const mail = await app.request("/api/leads", post({ ...lead(id), email: "nobody" }), env);
+    expect(((await mail.json()) as { error: string }).error).toMatch(/email/i);
     for (const path of [`/api/reports/${id}`, `/r/${id}`]) {
       const body = await (await app.request(path, {}, env)).text();
       expect(body).not.toMatch(/acme|ada@/i);
@@ -81,7 +86,7 @@ describe("link preview", () => {
     expect(a.equals(b)).toBe(false);
   });
   it("keeps huge figures short enough for the picture", () => {
-    expect([19072.4, 103_221.6, 999_999.4, 999_999.9, 1_250_000, 3.2e9].map(compactUsd)).toEqual(["$19,072", "$103,222", "$999,999", "$1.0M", "$1.3M", "$3.2B"]);
+    expect([19072.4, 103_221.6, 999_999.4, 999_999.9, 1_250_000, 3.2e9, 999_950_000, 999.96e9].map(compactUsd)).toEqual(["$19,072", "$103,222", "$999,999", "$1.0M", "$1.3M", "$3.2B", "$1.0B", "$1.0T"]);
   });
 });
 

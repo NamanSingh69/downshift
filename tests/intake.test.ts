@@ -113,4 +113,15 @@ describe("POST /api/intake", () => {
     expect((await app.request("/api/intake", post({ text: "a".repeat(2001) }), testEnv({ GEMINI_API_KEY: "k" }))).status).toBe(400);
     expect(fetcher).not.toHaveBeenCalled();
   });
+  it("marks the volume as a guess when the number in the text was money or a daily figure", () => {
+    const guessed = (requestsPerMonth: number, words: string) =>
+      parseIntake(JSON.stringify({ lines: [{ ...line, requestsPerMonth }] }), words)?.[0]?.inferred?.includes("requestsPerMonth");
+    expect(guessed(40_000, "We spend $40,000 a month on GPT support chats")).toBe(true);
+    expect(guessed(40_000, "We spend USD 40k a month on support chats")).toBe(true);
+    expect(guessed(40_000, "We pay 40,000 dollars for support chats")).toBe(true);
+    expect(guessed(40_000, "We make 40000 requests a day on GPT-6.2 Sol")).toBe(true);
+    expect(guessed(40_000, "40k requests/day")).toBe(true);
+    expect(guessed(40_000, "40k weekly chats")).toBe(true);
+    expect(guessed(40_000, "We spend $900 on 40,000 chats a month")).toBe(false);
+  });
 });
