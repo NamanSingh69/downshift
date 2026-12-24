@@ -76,9 +76,14 @@ const capped = (own: Placement, g: Placement): Placement =>
   ({ ...own, tier: Math.max(own.tier, g.tier) as Tier, lowerAtDefault: g.lowerAtDefault && own.tier <= g.tier });
 
 /** Shown beside a recommended model, because we rank by the score at its highest effort but price the tokens you typed. */
-export function effortNote(id: string): string | null {
+export function effortNote(id: string, task: Task): string | null {
   const { ii, low } = SCORES[id] ?? {};
-  return low === undefined ? null : `We rank it by its Intelligence Index at the highest effort setting: ${ii}, against ${low} at the default. High effort also writes more output tokens, and those are not in the price above.`;
+  const place = tierFor(id, task);
+  // The advice itself already says it for a model that would fall into a weaker group.
+  if (low === undefined || place.lowerAtDefault) return null;
+  const tokens = "High effort also writes more output tokens, and those are not in the price above.";
+  if (place.score?.by === "ii") return `We rank it by its Intelligence Index at the highest effort setting: ${ii}, against ${low} at the default. ${tokens}`;
+  return `For this task we rank it by ${place.basis}. We have no such score for the default effort setting, where its general Intelligence Index is ${low} instead of ${ii}. ${tokens}`;
 }
 
 export function isBetter(a: string, b: string, task: Task): boolean {

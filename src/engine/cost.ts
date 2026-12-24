@@ -1,5 +1,5 @@
 import { MODELS, getModel } from "./models";
-import { isBetter, tierFor } from "./tiers";
+import { SCORES, isBetter, tierFor } from "./tiers";
 import { LEVERS, type Lever, type LineResult, type Model, type Option, type Quality, type Report, type Tier, type WorkloadLine } from "./types";
 
 export const MINUTES_PER_MONTH = 730 * 60;
@@ -149,7 +149,7 @@ function explain(line: WorkloadLine, current: Model, plan: Plan, changes: string
     const place = tierFor(plan.main.id, line.task);
     if (isBelow(current.id, line)) parts.push(`${current.name} is below the quality you chose for this task`);
     parts.push(`${plan.main.name} is in the ${TIER_NAME[place.tier]} group for this task (${place.basis}, ${current.name}: ${tierFor(current.id, line.task).basis}) and costs less${needsDiscounts ? " once the changes below are on" : ""}`);
-    if (place.lowerAtDefault) parts.push("it reaches that group only at its highest effort setting, which writes more output tokens than we price here");
+    if (place.lowerAtDefault) parts.push(`it reaches that group only at its highest effort setting (Intelligence Index ${SCORES[plan.main.id]?.ii}, but ${SCORES[plan.main.id]?.low} at the default), which writes more output tokens than we price here`);
   }
   if (plan.easy) parts.push(`${Math.round(ROUTED_SHARE * 100)}% of requests can go to ${plan.easy.name}, in the ${TIER_NAME[tierFor(plan.easy.id, line.task).tier]} group`);
   parts.push(...changes);

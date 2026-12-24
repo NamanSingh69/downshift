@@ -28,7 +28,17 @@ describe("results page", () => {
     expect(html).not.toMatch(/lean|suggest changing nothing/);
   });
   it("shows the score at default effort next to the one we rank by", () => {
-    expect(page({ modelId: "claude-opus-5-6" })).toMatch(/Claude Haiku 5\.5: .*34.*22 at the default/);
+    const html = page({ modelId: "claude-opus-5-6" });
+    expect(html).toMatch(/only at its highest effort setting \(Intelligence Index 34, but 22 at the default\)/);
+    // Said once. The hint is for models that stay in their group
+    expect(html.match(/highest effort setting/g)).toHaveLength(2); // the second one is in the list of assumptions
+    expect(page({ modelId: "claude-opus-5-6", quality: "frontier", prefixShare: 0 })).toMatch(/Gemini Helium: We rank it by its Intelligence Index .*: 55, against 50 at the default/);
+  });
+  it("names the benchmark it really ranks by", () => {
+    const code = page({ modelId: "claude-opus-5-6", task: "code" });
+    expect(code).toMatch(/Claude Haiku 5\.5: For this task we rank it by FrontierCode-AA 34\.9%/);
+    expect(page({ modelId: "claude-opus-5-6", task: "agentic" })).toMatch(/For this task we rank it by AutomationBench-AA/);
+    expect(code).not.toMatch(/We rank it by its Intelligence Index/);
   });
   it("does not call a price that starts in January what you pay now", () => {
     expect(page({ modelId: "gemini-3.8-flash" })).toMatch(/You pay from 1 January 2027/);

@@ -38,7 +38,7 @@ legend { font-weight: 650; padding: 0 6px; margin-left: -6px; }
 select { font: inherit; padding: 9px 8px; }
 .checks { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; align-items: center; }
 .checks label { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; }
-.checks input { inline-size: 24px; block-size: 24px; accent-color: var(--blue); }
+.checks input { flex: none; inline-size: 24px; block-size: 24px; accent-color: var(--blue); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 button { font: inherit; font-weight: 600; min-block-size: 48px; padding: 0 20px; border-radius: 8px; border: 1px solid var(--edge); background: var(--panel); color: var(--ink); cursor: pointer; }
 button.primary { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }

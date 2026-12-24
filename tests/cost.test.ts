@@ -64,6 +64,12 @@ describe("caching that is on but does not pay", () => {
     expect(r.currentCost).toBeCloseTo(3.23, 2);
     expect(analyseLine(thin({ modelId: "claude-opus-5-6", alreadyCaching: false })).currentCost).toBeCloseTo(2.7, 6);
   });
+  it("puts them in the batch part of today's bill as well", () => {
+    // Everything in batch: half of $3.23, not half of $2.70, because the cache is on there too
+    const r = analyseLine(thin({ modelId: "claude-opus-5-6", batchShare: 1, alreadyBatching: true }));
+    expect(r.currentCost).toBeCloseTo(3.23 / 2, 2);
+    expect(r.optimisedCost).toBeCloseTo(2.7 / 2, 2);
+  });
   it("advises to leave it off, and does not advise to cache", () => {
     const r = analyseLine(thin({ modelId: "gemini-helium", requestsPerMonth: 500, inputTokens: 90_000 }));
     expect(r.recommendedModelId).toBe("gemini-helium");
