@@ -1,6 +1,6 @@
 # Tests
 
-88 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+89 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -30,6 +30,7 @@ The cost engine: prices, each saving, no double counting, what may be recommende
 - recommendations: says so when the current model is below the chosen quality, and names one that meets it
 - recommendations: takes the better model when two cost about the same, first by group, then by score
 - recommendations: never pays more than 5% for that, and never passes over a better model within 5%
+- recommendations: offers no model whose published limit is shorter than the answers you need
 - recommendations: puts both scores in the advice, so a drop in quality is visible
 - recommendations: says when the recommended model reaches its group only at the highest effort setting
 - recommendations: places Qwen 3.8 27B for coding by its public score, not as untested

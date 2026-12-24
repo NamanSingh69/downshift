@@ -201,6 +201,15 @@ describe("recommendations", () => {
       }
     }
   });
+  it("offers no model whose published limit is shorter than the answers you need", () => {
+    const l = line({ modelId: "claude-opus-5-6", quality: "cheapest", outputTokens: 60_000 });
+    const names = (r: ReturnType<typeof analyseLine>): string[] => [...r.options.map((o) => o.modelId), r.recommendedModelId, r.routedModelId ?? ""];
+    expect(names(analyseLine(l))).toContain("groq/gpt-oss-20b");
+    for (const m of MODELS) for (const task of TASKS) for (const quality of QUALITIES) {
+      const r = analyseLine({ ...l, modelId: m.id, task, quality, outputTokens: 80_000 });
+      for (const id of names(r)) if (id && id !== m.id) expect(getModel(id).maxOutput ?? Infinity).toBeGreaterThanOrEqual(80_000);
+    }
+  });
   it("puts both scores in the advice, so a drop in quality is visible", () => {
     const r = analyseLine(line({ modelId: "claude-opus-5-6" }));
     expect(r.reason).toMatch(/Claude Haiku 5\.5 is in the strong group for this task \(Intelligence Index 34, Claude Opus 5\.6: Intelligence Index 65\)/);

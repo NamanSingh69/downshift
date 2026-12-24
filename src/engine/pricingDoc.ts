@@ -32,11 +32,11 @@ const RULES: Record<string, string[]> = {
 };
 
 export function pricingMarkdown(): string {
-  const out = ["# Pricing sources", "", "USD per 1M tokens. Every price in the engine is listed here. This file is generated from `src/engine/models.ts` by `npm run docs:prices`, and a test fails if they differ.", ""];
+  const out = ["# Pricing sources", "", "USD per 1M tokens. Every price in the engine is listed here. This file is generated from `src/engine/models.ts` by `npm run docs:prices`, and a test fails if they differ. A limit on the length of an answer is listed for models we may recommend, where we found one below the 100,000 tokens the form accepts. We found none for Mistral Large 4 and the Together models.", ""];
   for (const provider of new Set(MODELS.map((m) => m.provider))) {
     out.push(`## ${provider}`, "");
     for (const m of MODELS.filter((x) => x.provider === provider)) {
-      out.push(`- ${m.name} (${m.size}${m.status === "current" ? "" : `, ${m.status}`}): input $${m.input} / output $${m.output} per 1M tokens — ${m.source} — checked ${m.checked}`);
+      out.push(`- ${m.name} (${m.size}${m.status === "current" ? "" : `, ${m.status}`}): input $${m.input} / output $${m.output} per 1M tokens${m.maxOutput ? `, answers up to ${m.maxOutput.toLocaleString("en-US")} tokens` : ""} — ${m.source} — checked ${m.checked}`);
       out.push(m.cache
         ? `  - Prompt caching: write $${m.cache.write} / read $${m.cache.read} per 1M tokens — ${m.source} — checked ${m.checked}`
         : "  - Prompt caching: no cached price published");

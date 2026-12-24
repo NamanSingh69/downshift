@@ -1,6 +1,6 @@
 # Pricing sources
 
-USD per 1M tokens. Every price in the engine is listed here. This file is generated from `src/engine/models.ts` by `npm run docs:prices`, and a test fails if they differ.
+USD per 1M tokens. Every price in the engine is listed here. This file is generated from `src/engine/models.ts` by `npm run docs:prices`, and a test fails if they differ. A limit on the length of an answer is listed for models we may recommend, where we found one below the 100,000 tokens the form accepts. We found none for Mistral Large 4 and the Together models.
 
 ## OpenAI
 
@@ -67,10 +67,10 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
 - Gemini 4 Hydrogen (mid): input $1.5 / output $7.5 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Prompt caching: write $1.875 / read $0.075 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Batch: 50% off, also on cached tokens
-- Gemini 3.8 Flash (mid): input $1.5 / output $7.5 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
+- Gemini 3.8 Flash (mid): input $1.5 / output $7.5 per 1M tokens, answers up to 65,536 tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Prompt caching: write $1.5 / read $0.15 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Batch: 50% off, also on cached tokens
-- Gemini 3.5 Flash-Lite (small): input $0.3 / output $2.5 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
+- Gemini 3.5 Flash-Lite (small): input $0.3 / output $2.5 per 1M tokens, answers up to 65,536 tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Prompt caching: write $0.3 / read $0.03 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Batch: 50% off, also on cached tokens
 - Gemini 2.5 Flash-Lite (small, legacy): input $0.1 / output $0.4 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
@@ -118,13 +118,13 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
 
 ## Groq
 
-- GPT-OSS 120B (open weights) (flagship): input $0.33 / output $0.71 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-22
+- GPT-OSS 120B (open weights) (flagship): input $0.33 / output $0.71 per 1M tokens, answers up to 65,536 tokens — https://console.groq.com/docs/models — checked 2026-12-22
   - Prompt caching: write $0.33 / read $0.17 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-22
   - Batch: 50% off, not combined with caching
 - Qwen 3.8 27B (open weights) (mid, preview): input $0.8 / output $4 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-22
   - Prompt caching: no cached price published
   - Batch: no discount published
-- GPT-OSS 20B (open weights) (small): input $0.17 / output $0.36 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-22
+- GPT-OSS 20B (open weights) (small): input $0.17 / output $0.36 per 1M tokens, answers up to 65,536 tokens — https://console.groq.com/docs/models — checked 2026-12-22
   - Prompt caching: write $0.17 / read $0.09 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-22
   - Batch: 50% off, not combined with caching
 

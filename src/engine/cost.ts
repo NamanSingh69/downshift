@@ -61,7 +61,7 @@ function planCost(plan: Plan, line: WorkloadLine, caching: boolean, batching: bo
 }
 
 const candidates = (line: WorkloadLine, limit: Tier): Model[] =>
-  MODELS.filter((m) => m.status === "current" && tierFor(m.id, line.task).tier <= limit);
+  MODELS.filter((m) => m.status === "current" && line.outputTokens <= (m.maxOutput ?? Infinity) && tierFor(m.id, line.task).tier <= limit);
 
 const worthIt = (from: number, to: number): boolean => from - to >= Math.max(MIN_SWITCH_USD, from * MIN_SWITCH_SHARE);
 

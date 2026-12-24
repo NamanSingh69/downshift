@@ -16,6 +16,8 @@ export interface Model {
   status: "current" | "legacy" | "preview";
   input: number;
   output: number;
+  /** Longest answer in tokens. Set only where the provider publishes less than the 100,000 the form accepts. */
+  maxOutput?: number;
   /** automatic: the provider reuses a repeated start of the prompt without being asked, so today's bill already has it. */
   cache: { read: number; write: number; minTokens: number; ttlMinutes: number; automatic: boolean } | null;
   /** onCached is the discount on cached tokens inside a batch, null where the provider does not combine the two or does not say. */
