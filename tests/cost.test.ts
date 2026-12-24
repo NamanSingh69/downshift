@@ -141,6 +141,17 @@ describe("recommendations", () => {
     expect(r.reason).not.toMatch(/good fit/);
     expect(r.routedModelId).toBeNull();
   });
+  it("says when the recommended model reaches its group only at the highest effort setting", () => {
+    const r = analyseLine(line({ modelId: "claude-opus-5-6" }));
+    expect(r.recommendedModelId).toBe("claude-haiku-5-5");
+    expect(r.reason).toMatch(/only at its highest effort setting/);
+    // Index 54 and 48, 59 and 57, 24 and 16, with the lines at 50 and 30
+    expect([tierFor("gpt-6.2-sol", "chat"), tierFor("gemini-4-neon", "chat"), tierFor("gpt-6-luna", "chat")].map((p) => p.lowerAtDefault)).toEqual([true, false, false]);
+    // Classification has no line at 30, and code has its own benchmark
+    expect([tierFor("claude-haiku-5-5", "classification"), tierFor("gpt-6.2-sol", "code")].map((p) => p.lowerAtDefault)).toEqual([false, false]);
+    // A document score is capped by general ability, so that cap moves too
+    expect(tierFor("claude-haiku-5-5", "rag").lowerAtDefault).toBe(true);
+  });
   it("never lets a document score lift a model above its general ability", () => {
     for (const m of MODELS) for (const task of ["rag", "summarisation"] as const) {
       expect(tierFor(m.id, task).tier).toBeGreaterThanOrEqual(tierFor(m.id, "chat").tier);

@@ -46,8 +46,7 @@ export const MODELS: readonly Model[] = [
   claude("claude-fable-5-2", "Claude Fable 5.2", "flagship", 8, 40, 0.2, 10),
   claude("claude-opus-5-6", "Claude Opus 5.6", "flagship", 4, 20, 0.2, 5),
   claude("claude-sonnet-5-6", "Claude Sonnet 5.6", "mid", 2, 10, 0.1, 2.5),
-  { ...claude("claude-haiku-5-5", "Claude Haiku 5.5", "small", 0.1, 0.5, 0.01, 0.125),
-    note: "Its benchmark score is for the highest effort setting: 34, against 22 at the default. High effort also writes more output tokens." },
+  claude("claude-haiku-5-5", "Claude Haiku 5.5", "small", 0.1, 0.5, 0.01, 0.125),
   { id: "claude-haiku-4-5", name: "Claude Haiku 4.5", provider: "Anthropic", size: "small", status: "legacy", input: 1, output: 5,
     cache: { read: 0.1, write: 1.25, minTokens: 4096, ttlMinutes: 5, automatic: false }, batch: half, source: ANTHROPIC, checked },
 

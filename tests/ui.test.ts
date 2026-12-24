@@ -19,6 +19,9 @@ describe("results page", () => {
     expect(html).not.toMatch(/could save/);
     expect(page({})).toMatch(/You could save \$[\d,]+ a year/);
   });
+  it("shows the score at default effort next to the one we rank by", () => {
+    expect(page({ modelId: "claude-opus-5-6" })).toMatch(/Claude Haiku 5\.5: .*34.*22 at the default/);
+  });
   it("warns that GPT-4o mini is about to be shut down", () => {
     expect(page(weak)).toMatch(/14 January 2027/);
   });

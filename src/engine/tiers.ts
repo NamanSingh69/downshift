@@ -2,28 +2,29 @@ import type { Task, Tier } from "./types";
 
 /**
  * Public scores read on 2026-12-22. Sources and the reasoning are in MODEL_TIERS.md.
- * ii: Artificial Analysis Intelligence Index v5.1. fc: FrontierCode-AA 2.0 (%). auto: AutomationBench-AA v1.5 (%).
+ * ii: Artificial Analysis Intelligence Index v5.1.1 at the highest effort setting, low: the same at the default one
+ * (read 2026-12-24, only where we found it). fc: FrontierCode-AA 2.0 (%). auto: AutomationBench-AA v1.5 (%).
  * lcr: AA-LCR v1.1 long-context reasoning (%). halluc: Vectara summary hallucination rate (%, lower is better).
  */
-interface Scores { ii?: number; fc?: number; auto?: number; lcr?: number; halluc?: number }
+interface Scores { ii?: number; low?: number; fc?: number; auto?: number; lcr?: number; halluc?: number }
 
-const DEEPSEEK_FLASH: Scores = { ii: 38, fc: 28.4, auto: 75.8, halluc: 4.2 };
+const DEEPSEEK_FLASH: Scores = { ii: 38, low: 37, fc: 28.4, auto: 75.8, halluc: 4.2 };
 
 export const SCORES: Record<string, Scores> = {
-  "gpt-6.3-astra": { ii: 61, fc: 48.4, auto: 82.4 },
-  "gpt-6.2-sol": { ii: 54, fc: 44.4, auto: 68.9 },
-  "gpt-6.1-terra": { ii: 47, fc: 42.1, auto: 64.0, lcr: 82.7 },
-  "gpt-6-luna": { ii: 24, fc: 25.2, auto: 45.9, lcr: 83.3 },
+  "gpt-6.3-astra": { ii: 61, low: 54, fc: 48.4, auto: 82.4 },
+  "gpt-6.2-sol": { ii: 54, low: 48, fc: 44.4, auto: 68.9 },
+  "gpt-6.1-terra": { ii: 47, low: 34, fc: 42.1, auto: 64.0, lcr: 82.7 },
+  "gpt-6-luna": { ii: 24, low: 16, fc: 25.2, auto: 45.9, lcr: 83.3 },
   "gpt-5.4": { lcr: 82.0, halluc: 7.0 },
   "gpt-4o-mini": {},
-  "claude-fable-5-2": { ii: 62, fc: 48.8, auto: 81.3, lcr: 83.3 },
-  "claude-opus-5-6": { ii: 65, fc: 50.9, auto: 91.8 },
-  "claude-sonnet-5-6": { ii: 59, fc: 48.9, auto: 83.4 },
-  "claude-haiku-5-5": { ii: 34, fc: 34.9, auto: 45.9, lcr: 82.7 },
+  "claude-fable-5-2": { ii: 62, low: 58, fc: 48.8, auto: 81.3, lcr: 83.3 },
+  "claude-opus-5-6": { ii: 65, low: 59, fc: 50.9, auto: 91.8 },
+  "claude-sonnet-5-6": { ii: 59, low: 49, fc: 48.9, auto: 83.4 },
+  "claude-haiku-5-5": { ii: 34, low: 22, fc: 34.9, auto: 45.9, lcr: 82.7 },
   "claude-haiku-4-5": { fc: 0.4, lcr: 74.3, halluc: 9.8 },
-  "gemini-4-carbon": { ii: 55, fc: 40.6, auto: 77.5 },
-  "gemini-4-neon": { ii: 59, fc: 44.4, auto: 89.3 },
-  "gemini-4-hydrogen": { ii: 50, fc: 39.0, auto: 85.4 },
+  "gemini-4-carbon": { ii: 55, low: 53, fc: 40.6, auto: 77.5 },
+  "gemini-4-neon": { ii: 59, low: 57, fc: 44.4, auto: 89.3 },
+  "gemini-4-hydrogen": { ii: 50, low: 47, fc: 39.0, auto: 85.4 },
   "gemini-3.8-flash": { fc: 18.7, lcr: 81.3 },
   "gemini-3.5-flash-lite": { fc: 6.0, auto: 34.1, lcr: 76.0 },
   "gemini-2.5-flash-lite": { lcr: 55.7, halluc: 3.3 },
@@ -50,21 +51,32 @@ const JUDGED_GENERAL: Record<string, Tier> = {
 const JUDGED_AGENTIC: Record<string, Tier> = { "gpt-5.4": 2, "gemini-3.8-flash": 2, "together/glm-5.3": 2 };
 const JUDGED_CODE: Record<string, Tier> = { "gpt-5.4": 2 };
 
-export interface Placement { tier: Tier; basis: string; judged: boolean }
+/** lowerAtDefault: the model would fall into a weaker group at its default effort setting. */
+export interface Placement { tier: Tier; basis: string; judged: boolean; lowerAtDefault: boolean }
 
 const band = (score: number, frontier: number, strong: number, floor = -1): Tier =>
   score >= frontier ? 1 : score >= strong ? 2 : score > floor ? 3 : 4;
 
-const scored = (tier: Tier, basis: string): Placement => ({ tier, basis, judged: false });
-const judged = (tier: Tier, basis: string): Placement => ({ tier, basis, judged: true });
+const scored = (tier: Tier, basis: string): Placement => ({ tier, basis, judged: false, lowerAtDefault: false });
+const judged = (tier: Tier, basis: string): Placement => ({ tier, basis, judged: true, lowerAtDefault: false });
 
 function general(id: string, s: Scores): Placement {
-  if (s.ii !== undefined) return scored(band(s.ii, 50, 30), `Intelligence Index ${s.ii}`);
+  if (s.ii !== undefined) {
+    const tier = band(s.ii, 50, 30);
+    return { ...scored(tier, `Intelligence Index ${s.ii}`), lowerAtDefault: s.low !== undefined && band(s.low, 50, 30) > tier };
+  }
   return judged(JUDGED_GENERAL[id] ?? 3, "No Intelligence Index score, placed by our judgement");
 }
 
 /** One good document score never lifts a model above its general ability. */
-const atMost = (own: Tier, generalTier: Tier): Tier => Math.max(own, generalTier) as Tier;
+const capped = (own: Tier, g: Placement, basis: string): Placement =>
+  ({ ...scored(Math.max(own, g.tier) as Tier, basis), lowerAtDefault: g.lowerAtDefault && own <= g.tier });
+
+/** Shown beside a recommended model, because we rank by the score at its highest effort but price the tokens you typed. */
+export function effortNote(id: string): string | null {
+  const { ii, low } = SCORES[id] ?? {};
+  return low === undefined ? null : `We rank it by its Intelligence Index at the highest effort setting: ${ii}, against ${low} at the default. High effort also writes more output tokens, and those are not in the price above.`;
+}
 
 export function tierFor(id: string, task: Task): Placement {
   const s = SCORES[id];
@@ -75,7 +87,7 @@ export function tierFor(id: string, task: Task): Placement {
     case "classification": {
       // Labelling and field extraction need less than open conversation, so everything below frontier counts as strong.
       const g = general(id, s);
-      return { ...g, tier: g.tier === 1 ? 1 : 2 };
+      return g.tier === 1 ? g : { ...g, tier: 2, lowerAtDefault: false };
     }
     case "code":
       if (s.fc !== undefined) return scored(band(s.fc, 38, 20, 5), `FrontierCode-AA ${s.fc}%`);
@@ -85,16 +97,12 @@ export function tierFor(id: string, task: Task): Placement {
       return judged(JUDGED_AGENTIC[id] ?? 4, "No AutomationBench-AA score, placed by our judgement");
     case "summarisation":
       if (s.halluc !== undefined) {
-        const g = general(id, s);
         const faithful: Tier = s.halluc <= 5 ? 1 : s.halluc <= 10 ? 2 : 3;
-        return scored(atMost(faithful, g.tier), `Vectara hallucination rate ${s.halluc}%`);
+        return capped(faithful, general(id, s), `Vectara hallucination rate ${s.halluc}%`);
       }
       return general(id, s);
     case "rag":
-      if (s.lcr !== undefined) {
-        const g = general(id, s);
-        return scored(atMost(band(s.lcr, 80, 70), g.tier), `AA-LCR ${s.lcr}%`);
-      }
+      if (s.lcr !== undefined) return capped(band(s.lcr, 80, 70), general(id, s), `AA-LCR ${s.lcr}%`);
       return general(id, s);
   }
 }

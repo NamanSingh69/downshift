@@ -124,7 +124,9 @@ function topOptions(line: WorkloadLine, limit: Tier): Option[] {
 function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record<Lever, number>, start: number, needsDiscounts: boolean, better: Option | null | undefined): string {
   const parts: string[] = [];
   if (plan.main.id !== current.id) {
-    parts.push(`${plan.main.name} is in the ${TIER_NAME[tierFor(plan.main.id, line.task).tier]} group for this task and costs less${needsDiscounts ? " once the changes below are on" : ""}`);
+    const place = tierFor(plan.main.id, line.task);
+    parts.push(`${plan.main.name} is in the ${TIER_NAME[place.tier]} group for this task and costs less${needsDiscounts ? " once the changes below are on" : ""}`);
+    if (place.lowerAtDefault) parts.push("it reaches that group only at its highest effort setting, which writes more output tokens than we price here");
   }
   if (plan.easy) parts.push(`${Math.round(ROUTED_SHARE * 100)}% of requests can go to ${plan.easy.name}, in the ${TIER_NAME[tierFor(plan.easy.id, line.task).tier]} group`);
   const notable = Math.max(MIN_SWITCH_USD, start * 0.01);

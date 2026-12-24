@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { getModel } from "../engine/models";
 import { COMMITMENT_DISCOUNT, COMMITMENT_MIN_USD, ROUTED_SHARE, STEADY_FROM, missesQuality } from "../engine/cost";
-import { tierFor } from "../engine/tiers";
+import { effortNote, tierFor } from "../engine/tiers";
 import { LEVERS, type LineResult, type Report } from "../engine/types";
 import { EFFICIENT_BELOW, isLean } from "../shared/thresholds";
 import { LEVER_LABEL, TIER_LABEL, percent, usd } from "./labels";
@@ -33,6 +33,7 @@ function LineCard({ r, sub: Sub }: { r: LineResult; sub: Sub }) {
   const now = getModel(r.line.modelId);
   const next = getModel(r.recommendedModelId);
   const mine = tierFor(now.id, r.line.task);
+  const effort = next.id !== now.id && effortNote(next.id);
   return (
     <article className="card">
       <Sub className="sub">{r.line.label}</Sub>
@@ -42,6 +43,7 @@ function LineCard({ r, sub: Sub }: { r: LineResult; sub: Sub }) {
       </p>
       <p>{r.reason}</p>
       {[...new Set([now, next, ...(r.routedModelId ? [getModel(r.routedModelId)] : [])])].filter((m) => m.note).map((m) => <p key={m.id} className="hint">{m.name}: {m.note}</p>)}
+      {effort && <p className="hint">{next.name}: {effort}</p>}
       <p className="hint">The three cheapest models that meet your quality choice, with caching and batch used.</p>
       <div className="scroll" tabIndex={0} role="region" aria-label={`Best options for ${r.line.label}`}>
         <table>
@@ -91,7 +93,7 @@ export function Results({ report, voice = "you", children }: { report: Report; v
           <li>Google, DeepSeek, Groq, Together, GPT-5.4 and GPT-4o mini cache repeated input by themselves, so today's bill already has that discount. It only works if the repeated part is at the start of your prompt.</li>
           <li>GPT-6 is priced without caching unless you say you use it. By default OpenAI caches everything up to the newest message, so a fixed start with a changing end is usually paid in full. That is the default, not a guarantee: long chats reuse their earlier turns, and each cache write costs 1.25 times the input price, so your real bill can be lower or higher.</li>
           <li>Quality groups come from public benchmarks where a model has a score. Where it has none, we place it ourselves and the table says so. Classification has no good public benchmark, so we use general ability and set the bar lower below frontier.</li>
-          <li>Benchmark scores were mostly measured at each model's highest effort setting.</li>
+          <li>Benchmark scores were mostly measured at each model's highest effort setting, but we price the tokens you typed. Where a model falls into a weaker group at its default setting, the advice says so.</li>
           <li>Routing assumes {Math.round(ROUTED_SHARE * 100)}% of requests are easy enough for a model one level down. We never do that for work that must stay frontier.</li>
           <li>A commitment costs more than list price if you use less than {Math.round((1 - COMMITMENT_DISCOUNT) * 100)}% of it. So we offer Meterline's discount only on a bill of {usd(COMMITMENT_MIN_USD)} a month or more, with at least {Math.round((1 - COMMITMENT_DISCOUNT) * 100)}% of it from steady work. Steady means requests that cannot wait, in a workload with {STEADY_FROM.toLocaleString("en-US")} or more a month. We do not ask how your use changes from month to month, so if it goes up and down a lot, do not commit.</li>
         </ul>

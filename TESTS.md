@@ -1,6 +1,6 @@
 # Tests
 
-74 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+76 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -23,6 +23,7 @@ The cost engine: prices, each saving, no double counting, what may be recommende
 - recommendations: moves no request below frontier when the user says it must stay frontier
 - recommendations: routes easy requests only for good enough, at most one level down, and says which level
 - recommendations: says so when the current model is below the chosen quality, and names one that meets it
+- recommendations: says when the recommended model reaches its group only at the highest effort setting
 - recommendations: never lets a document score lift a model above its general ability
 - recommendations: needs frontier general ability, not one good benchmark, for frontier document work
 - recommendations: invents no savings for a setup that is already efficient
@@ -104,6 +105,7 @@ The form survives a reload and copes with broken or blocked browser storage.
 What the page says for a given report.
 
 - results page: leads with the quality problem, not with a saving, when the model we keep is too weak
+- results page: shows the score at default effort next to the one we rank by
 - results page: warns that GPT-4o mini is about to be shut down
 - save and offer: shows the discount and the call to a team that must stay on its model and has nothing else to save
 - save and offer: shows neither on a small bill with nothing to save
