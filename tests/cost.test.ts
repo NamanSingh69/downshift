@@ -157,6 +157,35 @@ describe("recommendations", () => {
     expect(r.reason).not.toMatch(/good fit/);
     expect(r.routedModelId).toBeNull();
   });
+  it("takes the better model when two cost about the same, first by group, then by score", () => {
+    // GPT-6 Luna and Claude Haiku 5.5 have the same prices. Haiku is one group higher.
+    expect(analyseLine(line({ modelId: "claude-opus-5-6", quality: "cheapest" })).recommendedModelId).toBe("claude-haiku-5-5");
+    // Same prices, both tier 2 for coding. FrontierCode: Haiku 34.9%, Luna 25.2%
+    expect(analyseLine(line({ modelId: "claude-opus-5-6", task: "code" })).recommendedModelId).toBe("claude-haiku-5-5");
+    // Same price, both frontier. Index: Helium 55, Hydrogen 50
+    const r = analyseLine(line({ modelId: "claude-opus-5-6", quality: "frontier", prefixShare: 0 }));
+    expect(r.options.slice(0, 2).map((o) => o.modelId)).toEqual(["gemini-helium", "gemini-4-hydrogen"]);
+  });
+  it("never pays more than 5% for that, and never passes over a better model within 5%", () => {
+    for (const m of MODELS) for (const task of TASKS) for (const quality of QUALITIES) for (const prefixShare of [0, 0.8]) {
+      const l = line({ modelId: m.id, task, quality, prefixShare });
+      const r = analyseLine(l);
+      if (r.recommendedModelId === m.id) continue;
+      expect(r.options[0]?.modelId).toBe(r.recommendedModelId);
+      const cost = (id: string): number => monthlyCost(getModel(id), l, { requests: l.requestsPerMonth, caching: true, batching: true });
+      const cheapest = Math.min(...r.options.map((o) => o.monthlyCost));
+      expect(cost(r.recommendedModelId)).toBeLessThanOrEqual(cheapest * 1.05 + 1e-9);
+      const mine = tierFor(r.recommendedModelId, task).tier;
+      for (const o of MODELS) {
+        const saves = cost(m.id) - cost(o.id);
+        if (o.status === "current" && cost(o.id) <= cheapest * 1.05 && saves >= Math.max(1, cost(m.id) * 0.05)) expect(tierFor(o.id, task).tier).toBeGreaterThanOrEqual(mine);
+      }
+    }
+  });
+  it("puts both scores in the advice, so a drop in quality is visible", () => {
+    const r = analyseLine(line({ modelId: "claude-opus-5-6" }));
+    expect(r.reason).toMatch(/Claude Haiku 5\.5 is in the strong group for this task \(Intelligence Index 34, Claude Opus 5\.6: Intelligence Index 65\)/);
+  });
   it("says when the recommended model reaches its group only at the highest effort setting", () => {
     const r = analyseLine(line({ modelId: "claude-opus-5-6" }));
     expect(r.recommendedModelId).toBe("claude-haiku-5-5");

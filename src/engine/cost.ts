@@ -1,5 +1,5 @@
 import { MODELS, getModel } from "./models";
-import { tierFor } from "./tiers";
+import { isBetter, tierFor } from "./tiers";
 import { LEVERS, type Lever, type LineResult, type Model, type Option, type Quality, type Report, type Tier, type WorkloadLine } from "./types";
 
 export const MINUTES_PER_MONTH = 730 * 60;
@@ -13,6 +13,8 @@ export const STEADY_FROM = 4_380;
 /** A switch has to save at least this much, or we say "keep what you have". */
 export const MIN_SWITCH_SHARE = 0.05;
 export const MIN_SWITCH_USD = 1;
+/** Prices this close count as equal, and then the better model wins. */
+export const TIE_SHARE = 0.05;
 
 const TIER_NAME: Record<Tier, string> = { 1: "frontier", 2: "strong", 3: "basic", 4: "unsuitable" };
 const TIER_LIMIT: Record<Quality, Tier> = { frontier: 1, "good-enough": 2, cheapest: 3 };
@@ -60,6 +62,15 @@ const candidates = (line: WorkloadLine, limit: Tier): Model[] =>
 
 const worthIt = (from: number, to: number): boolean => from - to >= Math.max(MIN_SWITCH_USD, from * MIN_SWITCH_SHARE);
 
+/** The cheapest model, or a better one that costs at most 5% more. */
+function pick(models: readonly Model[], cost: (m: Model) => number, line: WorkloadLine): Model | null {
+  const sorted = [...models].sort((a, b) => cost(a) - cost(b));
+  const cheapest = sorted[0];
+  if (!cheapest) return null;
+  return sorted.filter((m) => cost(m) <= cost(cheapest) * (1 + TIE_SHARE))
+    .reduce((best, m) => (isBetter(m.id, best.id, line.task) ? m : best));
+}
+
 export function analyseLine(line: WorkloadLine): LineResult {
   const current = getModel(line.modelId);
   const limit = TIER_LIMIT[line.quality];
@@ -70,22 +81,17 @@ export function analyseLine(line: WorkloadLine): LineResult {
   const start = asIs(alone(current));
 
   // 1. Downgrade. Judge models by the bill after every discount, as the table on the page does, against today's bill.
-  let main = current;
-  for (const m of candidates(line, limit)) {
-    if (full(alone(m)) <= start && full(alone(m)) < full(alone(main)) - 1e-12) main = m;
-  }
-  if (!worthIt(full(alone(current)), full(alone(main)))) main = current;
+  const priceOf = (m: Model): number => full(alone(m));
+  const main = pick(candidates(line, limit).filter((m) => priceOf(m) <= start && worthIt(priceOf(current), priceOf(m))), priceOf, line) ?? current;
 
   // 2. Routing: easy requests go one tier down if that is really cheaper. Never for "must stay frontier", and
   // "cheapest" already sends everything to the cheapest suitable model.
-  let plan = alone(main);
+  let easy: Model | null = null;
   if (limit === 2 && meetsNeed(main)) {
-    for (const easy of candidates(line, 3)) {
-      const p: Plan = { main, easy };
-      if (easy.id !== main.id && asIs(p) <= asIs(alone(main)) && full(p) < full(plan) - 1e-12) plan = p;
-    }
-    if (!worthIt(full(alone(main)), full(plan))) plan = alone(main);
+    const split = (m: Model): Plan => ({ main, easy: m });
+    easy = pick(candidates(line, 3).filter((m) => asIs(split(m)) <= asIs(alone(main)) && worthIt(priceOf(main), full(split(m)))), (m) => full(split(m)), line);
   }
+  const plan: Plan = { main, easy };
 
   // 3 and 4. Caching, then batch, each priced on the models chosen above. Differences of one running total cannot double-count.
   // A cheaper model that only pays off with its discounts on starts out dearer than today. That extra comes off the
@@ -104,7 +110,7 @@ export function analyseLine(line: WorkloadLine): LineResult {
     running = next;
   }
 
-  const options = topOptions(line, limit);
+  const options = topOptions(line, limit, priceOf, main === current ? null : main);
   return {
     line, currentCost: start, optimisedCost: running, savings,
     recommendedModelId: plan.main.id, routedModelId: plan.easy?.id ?? null,
@@ -112,22 +118,21 @@ export function analyseLine(line: WorkloadLine): LineResult {
   };
 }
 
-function topOptions(line: WorkloadLine, limit: Tier): Option[] {
-  return candidates(line, limit)
-    .map((m) => ({
-      modelId: m.id, tier: tierFor(m.id, line.task).tier,
-      monthlyCost: monthlyCost(m, line, { requests: line.requestsPerMonth, caching: true, batching: true }),
-    }))
-    .sort((a, b) => a.monthlyCost - b.monthlyCost)
-    .slice(0, 3);
+/** The model we advise first, or our pick when we advise no switch. Then the cheapest others. */
+function topOptions(line: WorkloadLine, limit: Tier, cost: (m: Model) => number, advised: Model | null): Option[] {
+  const all = candidates(line, limit);
+  const first = advised ?? pick(all, cost, line);
+  const others = all.filter((m) => m !== first).sort((a, b) => cost(a) - cost(b));
+  return [...(first ? [first] : []), ...others].slice(0, 3)
+    .map((m) => ({ modelId: m.id, tier: tierFor(m.id, line.task).tier, monthlyCost: cost(m) }));
 }
 
-/** `better` is set when the kept model is below the chosen quality: the cheapest one that is not, even if it costs more. */
+/** `better` is set when the kept model is below the chosen quality: our pick among those that are not, even if it costs more. */
 function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record<Lever, number>, start: number, needsDiscounts: boolean, better: Option | null | undefined): string {
   const parts: string[] = [];
   if (plan.main.id !== current.id) {
     const place = tierFor(plan.main.id, line.task);
-    parts.push(`${plan.main.name} is in the ${TIER_NAME[place.tier]} group for this task and costs less${needsDiscounts ? " once the changes below are on" : ""}`);
+    parts.push(`${plan.main.name} is in the ${TIER_NAME[place.tier]} group for this task (${place.basis}, ${current.name}: ${tierFor(current.id, line.task).basis}) and costs less${needsDiscounts ? " once the changes below are on" : ""}`);
     if (place.lowerAtDefault) parts.push("it reaches that group only at its highest effort setting, which writes more output tokens than we price here");
   }
   if (plan.easy) parts.push(`${Math.round(ROUTED_SHARE * 100)}% of requests can go to ${plan.easy.name}, in the ${TIER_NAME[tierFor(plan.easy.id, line.task).tier]} group`);
@@ -136,7 +141,7 @@ function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record
   if (savings.batch >= notable) parts.push("work that can wait can use batch pricing");
   if (better) {
     const cost = better.monthlyCost.toLocaleString("en-US", { style: "currency", currency: "USD" });
-    parts.unshift(`${current.name} is below the quality you chose for this task. The cheapest model that meets it is ${getModel(better.modelId).name}, for ${cost} a month`);
+    parts.unshift(`${current.name} is below the quality you chose for this task. ${getModel(better.modelId).name} meets it for ${cost} a month`);
   }
   if (parts.length === 0) return `${current.name} is already a good fit. We found nothing worth changing.`;
   const text = parts.join("; ");

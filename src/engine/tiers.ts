@@ -52,31 +52,39 @@ const JUDGED_GENERAL: Record<string, Tier> = {
 const JUDGED_AGENTIC: Record<string, Tier> = { "gpt-5.4": 2, "gemini-3.8-flash": 2, "together/glm-5.3": 2 };
 const JUDGED_CODE: Record<string, Tier> = { "gpt-5.4": 2 };
 
+/** score: the public score behind the tier, higher is better. Two are comparable only when `by` is the same. */
+export interface Score { by: "ii" | "fc" | "auto" | "lcr" | "halluc"; value: number }
 /** lowerAtDefault: the model would fall into a weaker group at its default effort setting. */
-export interface Placement { tier: Tier; basis: string; judged: boolean; lowerAtDefault: boolean }
+export interface Placement { tier: Tier; basis: string; judged: boolean; lowerAtDefault: boolean; score: Score | null }
 
 const band = (score: number, frontier: number, strong: number, floor = -1): Tier =>
   score >= frontier ? 1 : score >= strong ? 2 : score > floor ? 3 : 4;
 
-const scored = (tier: Tier, basis: string): Placement => ({ tier, basis, judged: false, lowerAtDefault: false });
-const judged = (tier: Tier, basis: string): Placement => ({ tier, basis, judged: true, lowerAtDefault: false });
+const scored = (tier: Tier, basis: string, by: Score["by"], value: number): Placement => ({ tier, basis, judged: false, lowerAtDefault: false, score: { by, value } });
+const judged = (tier: Tier, basis: string): Placement => ({ tier, basis, judged: true, lowerAtDefault: false, score: null });
 
 function general(id: string, s: Scores): Placement {
   if (s.ii !== undefined) {
     const tier = band(s.ii, 50, 30);
-    return { ...scored(tier, `Intelligence Index ${s.ii}`), lowerAtDefault: s.low !== undefined && band(s.low, 50, 30) > tier };
+    return { ...scored(tier, `Intelligence Index ${s.ii}`, "ii", s.ii), lowerAtDefault: s.low !== undefined && band(s.low, 50, 30) > tier };
   }
   return judged(JUDGED_GENERAL[id] ?? 3, "No Intelligence Index score, placed by our judgement");
 }
 
 /** One good document score never lifts a model above its general ability. */
-const capped = (own: Tier, g: Placement, basis: string): Placement =>
-  ({ ...scored(Math.max(own, g.tier) as Tier, basis), lowerAtDefault: g.lowerAtDefault && own <= g.tier });
+const capped = (own: Placement, g: Placement): Placement =>
+  ({ ...own, tier: Math.max(own.tier, g.tier) as Tier, lowerAtDefault: g.lowerAtDefault && own.tier <= g.tier });
 
 /** Shown beside a recommended model, because we rank by the score at its highest effort but price the tokens you typed. */
 export function effortNote(id: string): string | null {
   const { ii, low } = SCORES[id] ?? {};
   return low === undefined ? null : `We rank it by its Intelligence Index at the highest effort setting: ${ii}, against ${low} at the default. High effort also writes more output tokens, and those are not in the price above.`;
+}
+
+export function isBetter(a: string, b: string, task: Task): boolean {
+  const x = tierFor(a, task), y = tierFor(b, task);
+  if (x.tier !== y.tier) return x.tier < y.tier;
+  return x.score !== null && x.score.by === y.score?.by && x.score.value > y.score.value;
 }
 
 export function tierFor(id: string, task: Task): Placement {
@@ -91,19 +99,19 @@ export function tierFor(id: string, task: Task): Placement {
       return g.tier === 1 ? g : { ...g, tier: 2, lowerAtDefault: false };
     }
     case "code":
-      if (s.fc !== undefined) return scored(band(s.fc, 38, 20, 5), `FrontierCode-AA ${s.fc}%`);
+      if (s.fc !== undefined) return scored(band(s.fc, 38, 20, 5), `FrontierCode-AA ${s.fc}%`, "fc", s.fc);
       return judged(JUDGED_CODE[id] ?? 4, "No FrontierCode-AA score, placed by our judgement");
     case "agentic":
-      if (s.auto !== undefined) return scored(band(s.auto, 80, 45, 5), `AutomationBench-AA ${s.auto}%`);
+      if (s.auto !== undefined) return scored(band(s.auto, 80, 45, 5), `AutomationBench-AA ${s.auto}%`, "auto", s.auto);
       return judged(JUDGED_AGENTIC[id] ?? 4, "No AutomationBench-AA score, placed by our judgement");
     case "summarisation":
       if (s.halluc !== undefined) {
         const faithful: Tier = s.halluc <= 5 ? 1 : s.halluc <= 10 ? 2 : 3;
-        return capped(faithful, general(id, s), `Vectara hallucination rate ${s.halluc}%`);
+        return capped(scored(faithful, `Vectara hallucination rate ${s.halluc}%`, "halluc", -s.halluc), general(id, s));
       }
       return general(id, s);
     case "rag":
-      if (s.lcr !== undefined) return capped(band(s.lcr, 80, 70), general(id, s), `AA-LCR ${s.lcr}%`);
+      if (s.lcr !== undefined) return capped(scored(band(s.lcr, 80, 70), `AA-LCR ${s.lcr}%`, "lcr", s.lcr), general(id, s));
       return general(id, s);
   }
 }

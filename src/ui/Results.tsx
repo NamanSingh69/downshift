@@ -44,7 +44,7 @@ function LineCard({ r, sub: Sub }: { r: LineResult; sub: Sub }) {
       <p>{r.reason}</p>
       {[...new Set([now, next, ...(r.routedModelId ? [getModel(r.routedModelId)] : [])])].filter((m) => m.note).map((m) => <p key={m.id} className="hint">{m.name}: {m.note}</p>)}
       {effort && <p className="hint">{next.name}: {effort}</p>}
-      <p className="hint">The three cheapest models that meet your quality choice, with caching and batch used.</p>
+      <p className="hint">Models that meet your quality choice, with caching and batch used. First the cheapest, or a better one within 5% of its price. Then the next cheapest.</p>
       <div className="scroll" tabIndex={0} role="region" aria-label={`Best options for ${r.line.label}`}>
         <table>
           <thead><tr><th scope="col">Model</th><th scope="col">Per month</th><th scope="col">Quality</th><th scope="col">Trade-off</th></tr></thead>
