@@ -23,3 +23,17 @@
 **Stuck on:** No live customer conversations took place, so nothing here has been tested on a real buyer.
 
 **Tomorrow:** Read the public accounts again for the one thing the calculator misses most, and change the product for it.
+
+## Day 3 — 2026-12-24
+
+**Hours worked:** About 0.2, one evening session, about 18:39 to 18:50. This is the length of the Claude Code session, as on the other days. An earlier Claude Code session in the night, committed at 05:21, is not counted here because its length was not written down.
+
+**Shipped today:** Meterline's 20% commitment is no longer offered on a small or uneven bill, because someone who uses less than 80% of what they committed to pays more than list price. The bill must be at least $2,000 a month, and at least 80% of it must come from requests that cannot wait, in workloads with at least 4,380 requests a month. If our own advice makes the bill too small, the page says not to commit after making the changes. The rule is in the list of assumptions on the results page and in ARCHITECTURE.md. Six new tests, 67 in total. The night session fixed the advice so that it agrees with the table beside it, and stopped the text box from reading money or daily figures as a monthly volume.
+
+**Checked:** On 23 December at 15:32 the text box was tested again on the live site. It answered in 2.7 seconds with two workloads.
+
+**Learned:** The size of the bill has to be checked twice. On one example a $6,000 bill is large enough to commit to, but after our advice it is $93, and a buyer who had committed first would be stuck with the difference.
+
+**Stuck on:** The form does not ask how use changes from month to month. The rule judges that from the request volume and the share that can wait, so someone with large swings can still see the offer. The page tells them not to commit. The $2,000 and 4,380 limits are our own choices, not measured.
+
+**Tomorrow:** Go through the live site as a first-time buyer, on a phone and on a computer, and fix the worst problem.
