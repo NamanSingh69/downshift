@@ -156,7 +156,7 @@ describe("recommendations", () => {
 });
 
 describe("commitment offer", () => {
-  // No model to switch to and no discount left, so the bill is the same before and after our advice.
+  // Today's bill is $20,000 a month and our advice brings it to $7,500, so both are large enough for the offer.
   const steady = line({ modelId: "claude-opus-5-6", quality: "frontier", requestsPerMonth: 1_000_000, prefixShare: 0, alreadyCaching: true });
   const offer = (...lines: WorkloadLine[]) => commitmentOffer(analyse(lines));
 

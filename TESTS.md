@@ -1,6 +1,6 @@
 # Tests
 
-71 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+73 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -104,6 +104,8 @@ What the page says for a given report.
 
 - results page: leads with the quality problem, not with a saving, when the model we keep is too weak
 - results page: warns that GPT-4o mini is about to be shut down
+- save and offer: shows the discount and the call to a team that must stay on its model and has nothing else to save
+- save and offer: shows neither on a small bill with nothing to save
 
 ## Checked by hand or by script, not in this suite
 

@@ -5,6 +5,7 @@ import { analyse } from "../src/engine/cost";
 import type { WorkloadLine } from "../src/engine/types";
 import { exampleLines } from "../src/shared/storage";
 import { Results } from "../src/ui/Results";
+import { Save } from "../src/ui/Save";
 
 const page = (over: Partial<WorkloadLine>): string =>
   renderToStaticMarkup(createElement(Results, { report: analyse(exampleLines().map((l) => ({ ...l, ...over }))) }));
@@ -20,5 +21,24 @@ describe("results page", () => {
   });
   it("warns that GPT-4o mini is about to be shut down", () => {
     expect(page(weak)).toMatch(/14 January 2027/);
+  });
+});
+
+describe("save and offer", () => {
+  const save = (over: Partial<WorkloadLine>): string => {
+    const lines = exampleLines().map((l) => ({ ...l, ...over }));
+    return renderToStaticMarkup(createElement(Save, { report: analyse(lines), lines }));
+  };
+  it("shows the discount and the call to a team that must stay on its model and has nothing else to save", () => {
+    const stuck: Partial<WorkloadLine> = { modelId: "gemini-4-hydrogen", quality: "frontier", requestsPerMonth: 1_000_000, prefixShare: 0 };
+    expect(analyse(exampleLines().map((l) => ({ ...l, ...stuck }))).monthlySavings).toBeLessThan(50);
+    const html = save(stuck);
+    expect(html).toMatch(/switch models\? Save \$1,500 a month anyway/);
+    expect(html).toMatch(/I would like a call with Meterline/);
+  });
+  it("shows neither on a small bill with nothing to save", () => {
+    const html = save({ modelId: "claude-haiku-5-5", requestsPerMonth: 5_000, alreadyCaching: true });
+    expect(html).not.toMatch(/a month anyway|I would like a call/);
+    expect(html).toMatch(/Join the price news list/);
   });
 });

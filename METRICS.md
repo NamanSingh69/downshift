@@ -2,9 +2,9 @@
 
 ## North Star: qualified reports per week
 
-A qualified report shows savings of $1,000 a month or more **and** was saved by email or opened by a second person.
+A qualified report shows savings of $1,000 a month or more, or a commitment offer, **and** was saved by email or opened by a second person.
 
-People use a tool like this a few times a year, when an invoice hurts or prices change. Daily or monthly active users would always look bad and would push us towards pointless reminders. Finished reports alone are too easy: anyone can press the button with the example values. The saving threshold tells us the visitor is someone Meterline can help. The save or share tells us they believed the number enough to act on it.
+People use a tool like this a few times a year, when an invoice hurts or prices change. Daily or monthly active users would always look bad and would push us towards pointless reminders. Finished reports alone are too easy: anyone can press the button with the example values. The first condition tells us the visitor is someone Meterline can help. The offer counts as well, because a team that cannot switch models has little to save and is the best customer. The save or share tells us they believed the number enough to act on it.
 
 ## Three input metrics
 

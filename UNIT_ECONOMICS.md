@@ -23,7 +23,7 @@ The better our advice, the smaller the bill Meterline can sell on. A team that m
 
 | Step | Rate | Per 1,000 reports |
 |---|---|---|
-| Report shows $1,000+ a month in savings | 15% | 150 |
+| Report shows $1,000+ a month in savings, or a commitment offer | 15% | 150 |
 | Books a call | 10% | 15 |
 | Becomes a customer | 20% | 3 |
 
