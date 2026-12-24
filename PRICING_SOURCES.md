@@ -61,6 +61,9 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
 - Gemini 4 Neon (flagship): input $3 / output $15 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Prompt caching: write $3.75 / read $0.15 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Batch: 50% off, also on cached tokens
+- Gemini Helium (mid): input $1.5 / output $7.5 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
+  - Prompt caching: write $1.875 / read $0.075 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
+  - Batch: 50% off, also on cached tokens
 - Gemini 4 Hydrogen (mid): input $1.5 / output $7.5 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Prompt caching: write $1.875 / read $0.075 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Batch: 50% off, also on cached tokens
@@ -136,7 +139,7 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
 - GLM-5.3 (open weights) (flagship): input $1.26 / output $3.96 per 1M tokens — https://docs.together.ai/docs/serverless-models — checked 2026-12-22
   - Prompt caching: write $1.26 / read $0.234 per 1M tokens — https://docs.together.ai/docs/serverless-models — checked 2026-12-22
   - Batch: no discount published
-- DeepSeek V4.1 Flash (open weights) (mid): input $0.24 / output $0.96 per 1M tokens — https://docs.together.ai/docs/serverless-models — checked 2026-12-22
+- DeepSeek V4.1 Flash 1214 (open weights) (mid): input $0.24 / output $0.96 per 1M tokens — https://docs.together.ai/docs/serverless-models — checked 2026-12-22
   - Prompt caching: write $0.24 / read $0.0048 per 1M tokens — https://docs.together.ai/docs/serverless-models — checked 2026-12-22
   - Batch: no discount published
 - Qwen 3.5 9B (open weights) (small): input $0.17 / output $0.25 per 1M tokens — https://docs.together.ai/docs/serverless-models — checked 2026-12-22
@@ -144,5 +147,7 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
   - Batch: no discount published
 
 > Caching is automatic and entries last about an hour: https://docs.together.ai/docs/prompt-caching (checked 2026-12-22).
+>
+> DeepSeek V4.1 Flash 1214 is the release we list. Together also sells the older V4.1 Flash, for $0.30 / $1.20 (checked 2026-12-24).
 >
 > Batch discounts cover only speech models: https://docs.together.ai/docs/batch-inference (checked 2026-12-22).

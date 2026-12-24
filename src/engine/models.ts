@@ -52,6 +52,7 @@ export const MODELS: readonly Model[] = [
 
   gemini4("gemini-4-carbon", "Gemini 4 Carbon", "flagship", 4, 20, 0.2),
   gemini4("gemini-4-neon", "Gemini 4 Neon", "flagship", 3, 15, 0.15),
+  gemini4("gemini-helium", "Gemini Helium", "mid", 1.5, 7.5, 0.075),
   gemini4("gemini-4-hydrogen", "Gemini 4 Hydrogen", "mid", 1.5, 7.5, 0.075),
   { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash", provider: "Google", size: "mid", status: "current", input: 1.5, output: 7.5,
     cache: { read: 0.15, write: 1.5, minTokens: 4096, ttlMinutes: TTL_UNKNOWN, automatic: true }, batch: half, source: GOOGLE, checked,
@@ -84,7 +85,7 @@ export const MODELS: readonly Model[] = [
 
   { id: "together/glm-5.3", name: "GLM-5.3 (open weights)", provider: "Together AI", size: "flagship", status: "current", input: 1.26, output: 3.96,
     cache: { read: 0.234, write: 1.26, minTokens: MIN_UNKNOWN, ttlMinutes: 60, automatic: true }, batch: null, source: TOGETHER, checked },
-  { id: "together/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash (open weights)", provider: "Together AI", size: "mid", status: "current",
+  { id: "together/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash 1214 (open weights)", provider: "Together AI", size: "mid", status: "current",
     input: 0.24, output: 0.96, cache: { read: 0.0048, write: 0.24, minTokens: MIN_UNKNOWN, ttlMinutes: 60, automatic: true }, batch: null, source: TOGETHER, checked },
   { id: "together/qwen3.5-9b", name: "Qwen 3.5 9B (open weights)", provider: "Together AI", size: "small", status: "current", input: 0.17, output: 0.25,
     cache: null, batch: null, source: TOGETHER, checked },

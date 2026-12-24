@@ -21,7 +21,7 @@ The monthly invoice went up again and a founder or finance person asked "why is 
 | Days | Action | Expected reports |
 |---|---|---|
 | 1 to 5 | Message 40 engineers I can reach directly or through one introduction. Offer to fill in the form with them on a call. | 15 |
-| 6 to 8 | Show HN: "I priced the same workload on 28 models". Lead with the method and the price-source file, because that crowd checks the maths first. Answer every comment for a day. | 40 |
+| 6 to 8 | Show HN: "I priced the same workload on 29 models". Lead with the method and the price-source file, because that crowd checks the maths first. Answer every comment for a day. | 40 |
 | 9 to 20 | Each time someone posts their real bill or usage in a community above, reply with their numbers worked out and the public report link. Two good replies a day, never the bare link. | 25 |
 | 21 to 25 | Publish "What a $10,000 LLM bill looks like on each provider", built from the public price file. Offer the table to three newsletters. | 15 |
 | any | On each provider price change, post the before and after for five common workloads the same day. | 10 |

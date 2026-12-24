@@ -28,7 +28,7 @@ const RULES: Record<string, string[]> = {
     "Cached prices are on the model pages: https://console.groq.com/docs/model/openai/gpt-oss-120b and https://console.groq.com/docs/model/openai/gpt-oss-20b (checked 2026-12-22).",
     "Groq shut down Llama 3.3 70B and 3.1 8B for self-serve plans on 2026-08-16 (https://console.groq.com/docs/deprecations), so the open-weight models here are GPT-OSS and Qwen.",
   ],
-  "Together AI": ["Caching is automatic and entries last about an hour: https://docs.together.ai/docs/prompt-caching (checked 2026-12-22).", "Batch discounts cover only speech models: https://docs.together.ai/docs/batch-inference (checked 2026-12-22)."],
+  "Together AI": ["Caching is automatic and entries last about an hour: https://docs.together.ai/docs/prompt-caching (checked 2026-12-22).", "DeepSeek V4.1 Flash 1214 is the release we list. Together also sells the older V4.1 Flash, for $0.30 / $1.20 (checked 2026-12-24).", "Batch discounts cover only speech models: https://docs.together.ai/docs/batch-inference (checked 2026-12-22)."],
 };
 
 export function pricingMarkdown(): string {

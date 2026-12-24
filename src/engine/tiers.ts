@@ -24,6 +24,7 @@ export const SCORES: Record<string, Scores> = {
   "claude-haiku-4-5": { fc: 0.4, lcr: 74.3, halluc: 9.8 },
   "gemini-4-carbon": { ii: 55, low: 53, fc: 40.6, auto: 77.5 },
   "gemini-4-neon": { ii: 59, low: 57, fc: 44.4, auto: 89.3 },
+  "gemini-helium": { ii: 55, low: 50, fc: 40.2, auto: 85.2 },
   "gemini-4-hydrogen": { ii: 50, low: 47, fc: 39.0, auto: 85.4 },
   "gemini-3.8-flash": { fc: 18.7, lcr: 81.3 },
   "gemini-3.5-flash-lite": { fc: 6.0, auto: 34.1, lcr: 76.0 },

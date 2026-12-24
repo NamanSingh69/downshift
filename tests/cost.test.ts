@@ -227,4 +227,10 @@ describe("price data", () => {
       if (m.cache) expect(m.cache.read).toBeLessThan(m.input);
     }
   });
+  it("tells releases with different prices apart by name", () => {
+    // Together sells plain V4.1 Flash for $0.30 and the 1214 release, the one the scores belong to, for $0.24
+    expect(getModel("together/deepseek-v4.1-flash")).toMatchObject({ name: "DeepSeek V4.1 Flash 1214 (open weights)", input: 0.24 });
+    expect(getModel("gemini-helium")).toMatchObject({ input: 1.5, output: 7.5, cache: { read: 0.075 } });
+    expect(tierFor("gemini-helium", "chat")).toMatchObject({ tier: 1, lowerAtDefault: false });
+  });
 });

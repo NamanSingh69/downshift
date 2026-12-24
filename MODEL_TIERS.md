@@ -43,6 +43,7 @@ For summarisation and document questions, a model is never placed above its chat
 | Claude Haiku 4.5 | - | - | 0.4 | - | 74.3 | 9.8 |
 | Gemini 4 Carbon | 55 | 53 | 40.6 | 77.5 | - | - |
 | Gemini 4 Neon | 59 | 57 | 44.4 | 89.3 | - | - |
+| Gemini Helium | 55 | 50 | 40.2 | 85.2 | - | - |
 | Gemini 4 Hydrogen | 50 | 47 | 39.0 | 85.4 | - | - |
 | Gemini 3.8 Flash | - | - | 18.7 | - | 81.3 | - |
 | Gemini 3.5 Flash-Lite | - | - | 6.0 | 34.1 | 76.0 | - |

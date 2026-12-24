@@ -42,6 +42,7 @@ claude-haiku-5-5 = Claude Haiku 5.5, Anthropic, small
 claude-haiku-4-5 = Claude Haiku 4.5, Anthropic, small
 gemini-4-carbon = Gemini 4 Carbon, Google, flagship
 gemini-4-neon = Gemini 4 Neon, Google, flagship
+gemini-helium = Gemini Helium, Google, mid
 gemini-4-hydrogen = Gemini 4 Hydrogen, Google, mid
 gemini-3.8-flash = Gemini 3.8 Flash, Google, mid
 gemini-3.5-flash-lite = Gemini 3.5 Flash-Lite, Google, small
@@ -55,7 +56,7 @@ groq/gpt-oss-120b = GPT-OSS 120B (open weights), Groq, flagship
 groq/qwen3.8-27b = Qwen 3.8 27B (open weights), Groq, mid
 groq/gpt-oss-20b = GPT-OSS 20B (open weights), Groq, small
 together/glm-5.3 = GLM-5.3 (open weights), Together AI, flagship
-together/deepseek-v4.1-flash = DeepSeek V4.1 Flash (open weights), Together AI, mid
+together/deepseek-v4.1-flash = DeepSeek V4.1 Flash 1214 (open weights), Together AI, mid
 together/qwen3.5-9b = Qwen 3.5 9B (open weights), Together AI, small
 ```
 
