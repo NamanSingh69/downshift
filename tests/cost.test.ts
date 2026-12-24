@@ -69,6 +69,22 @@ describe("batch", () => {
   });
 });
 
+describe("published rules for caching and batch together", () => {
+  const bill = (over: Partial<WorkloadLine>): number => analyseLine(line({ inputTokens: 10_000, prefixShare: 1, batchShare: 1, alreadyCaching: true, alreadyBatching: true, ...over })).currentCost;
+  it("halves cached tokens in a Mistral batch, as its price table does", () => {
+    // 300,000 x (10,000 x $0.0125 + 400 x $0.30) / 1M = $73.50
+    expect(bill({ modelId: "mistral-5-flash", requestsPerMonth: 300_000 })).toBeCloseTo(73.5, 1);
+  });
+  it("keeps the cached price of Gemini 2.5 Flash-Lite in a batch, as its price table does", () => {
+    // 300,000 x (10,000 x $0.01 + 400 x $0.20) / 1M = $54
+    expect(bill({ modelId: "gemini-2.5-flash-lite", requestsPerMonth: 300_000 })).toBeCloseTo(54, 1);
+  });
+  it("keeps the cache of GPT-5.4 warm for 30 minutes, the time OpenAI calls typical", () => {
+    // Hit rate 1 - e^(-5,000 x 30 / 43,800) = 0.9675: 5,000 x (18,000 x $0.3232 + 2,000 x $2.50 + 400 x $15) / 1M
+    expect(bill({ modelId: "gpt-5.4", requestsPerMonth: 5_000, inputTokens: 20_000, prefixShare: 0.9, batchShare: 0 })).toBeCloseTo(84.09, 1);
+  });
+});
+
 describe("no double counting", () => {
   it("makes the levers add up to exactly the total saving, for every model, task and quality", () => {
     for (const m of MODELS) for (const task of TASKS) for (const quality of QUALITIES) {

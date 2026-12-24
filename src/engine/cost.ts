@@ -29,15 +29,17 @@ export function monthlyCost(model: Model, line: WorkloadLine, { requests, cachin
   const prefix = line.inputTokens * line.prefixShare;
   const plain = line.inputTokens * model.input + line.outputTokens * model.output;
   let cached = plain;
+  let reads = 0;
   if (model.cache && (caching || model.cache.automatic) && prefix >= model.cache.minTokens) {
     const hit = cacheHitRate(requests, model.cache.ttlMinutes);
     const prefixPrice = hit * model.cache.read + (1 - hit) * model.cache.write;
     cached = Math.min(plain, plain - prefix * model.input + prefix * prefixPrice);
+    reads = prefix * hit * model.cache.read;
   }
   let waiting = cached;
   if (batching && model.batch) {
-    const keep = 1 - model.batch.discount;
-    waiting = Math.min(cached, model.batch.stacksWithCache ? cached * keep : plain * keep);
+    const { discount, onCached } = model.batch;
+    waiting = Math.min(cached, plain * (1 - discount), onCached === null ? Infinity : cached * (1 - discount) + reads * (discount - onCached));
   }
   const perRequest = (1 - line.batchShare) * cached + line.batchShare * waiting;
   return (requests * perRequest) / 1e6;

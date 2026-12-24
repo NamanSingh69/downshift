@@ -1,6 +1,6 @@
 # Tests
 
-77 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+81 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -16,6 +16,9 @@ The cost engine: prices, each saving, no double counting, what may be recommende
 - caching: never makes the bill higher, even when traffic is too thin to keep the cache warm
 - batch: halves the waiting share where the provider sells batch
 - batch: does not stack batch with caching on Groq, whose docs say the discounts do not combine
+- published rules for caching and batch together: halves cached tokens in a Mistral batch, as its price table does
+- published rules for caching and batch together: keeps the cached price of Gemini 2.5 Flash-Lite in a batch, as its price table does
+- published rules for caching and batch together: keeps the cache of GPT-5.4 warm for 30 minutes, the time OpenAI calls typical
 - no double counting: makes the levers add up to exactly the total saving, for every model, task and quality
 - no double counting: values caching on the replacement model, not on the model it just replaced
 - recommendations: does not keep a model when the table beside it shows a clearly cheaper one
@@ -107,6 +110,7 @@ What the page says for a given report.
 
 - results page: leads with the quality problem, not with a saving, when the model we keep is too weak
 - results page: shows the score at default effort next to the one we rank by
+- results page: does not call a price that starts in January what you pay now
 - results page: warns that GPT-4o mini is about to be shut down
 - save and offer: shows the discount and the call to a team that must stay on its model and has nothing else to save
 - save and offer: shows neither on a small bill with nothing to save

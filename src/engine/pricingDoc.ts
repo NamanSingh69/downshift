@@ -4,7 +4,7 @@ const RULES: Record<string, string[]> = {
   OpenAI: [
     "Caching guide: https://developers.openai.com/api/docs/guides/prompt-caching.md (checked 2026-12-24).",
     "GPT-6: lifetime 30 minutes, minimum 1,024 tokens, write price 1.25x input. By default a fixed start with a changing end does not match an earlier request; it needs a breakpoint after the fixed part (section \"A shared prefix is not always a cached prefix\"). So the current bill has no caching unless the visitor says so. The same guide also says implicit mode \"can reuse the prefix ending at the initial developer messages\", so this is the default, not a guarantee.",
-    "GPT-5.4 and GPT-4o mini: caching happens by itself at fixed intervals and writes cost nothing extra, so the current bill already includes it. Their minimum is not published as one number, so we assume 1,024.",
+    "GPT-5.4 and GPT-4o mini: caching happens by itself at fixed intervals and writes cost nothing extra, so the current bill already includes it. GPT-5.4 keeps entries \"typically\" around 30 minutes; for GPT-4o mini we use 5. Their minimum is not published as one number, so we assume 1,024.",
     "GPT-4o mini is shut down on 2027-01-14: https://developers.openai.com/api/docs/deprecations (checked 2026-12-24).",
   ],
   Anthropic: [
@@ -19,7 +19,7 @@ const RULES: Record<string, string[]> = {
   Mistral: [
     "Batch is 50% off: https://docs.mistral.ai/inference/batch-processing. Minimum 64 tokens for a cache hit: https://docs.mistral.ai/inference/conversations/advanced/prompt-caching (both checked 2026-12-22).",
     "The marketing page https://mistral.ai/pricing mentions $0.5 / $1.5 for \"Mistral Large\" in its FAQ. We use the documentation table, which matches the model's own page.",
-    "Batch and caching together: not documented, so we do not combine them.",
+    "Batch also halves the price of cached tokens: the Batch view of the price table (checked 2026-12-24).",
   ],
   DeepSeek: ["Caching is on by default and lasts \"a few hours to a few days\": https://api-docs.deepseek.com/guides/kv_cache (checked 2026-12-22). We use 2 hours. The minimum length is not published, so we assume 1,024 tokens.", "Peak-hour prices. Off-peak hours cost half. No batch discount is published. DeepSeek offers two text models, so there is no separate mid-tier one."],
   Groq: [
@@ -40,7 +40,7 @@ export function pricingMarkdown(): string {
       out.push(m.cache
         ? `  - Prompt caching: write $${m.cache.write} / read $${m.cache.read} per 1M tokens — ${m.source} — checked ${m.checked}`
         : "  - Prompt caching: no cached price published");
-      out.push(m.batch ? `  - Batch: ${m.batch.discount * 100}% off${m.batch.stacksWithCache ? ", also on cached tokens" : ", not combined with caching"}` : "  - Batch: no discount published");
+      out.push(m.batch ? `  - Batch: ${m.batch.discount * 100}% off${m.batch.onCached === null ? ", not combined with caching" : m.batch.onCached ? ", also on cached tokens" : ", but cached tokens keep their price"}` : "  - Batch: no discount published");
     }
     out.push("", ...(RULES[provider] ?? []).map((r) => `> ${r}`).join("\n>\n").split("\n"), "");
   }

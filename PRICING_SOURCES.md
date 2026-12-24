@@ -27,7 +27,7 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
 >
 > GPT-6: lifetime 30 minutes, minimum 1,024 tokens, write price 1.25x input. By default a fixed start with a changing end does not match an earlier request; it needs a breakpoint after the fixed part (section "A shared prefix is not always a cached prefix"). So the current bill has no caching unless the visitor says so. The same guide also says implicit mode "can reuse the prefix ending at the initial developer messages", so this is the default, not a guarantee.
 >
-> GPT-5.4 and GPT-4o mini: caching happens by itself at fixed intervals and writes cost nothing extra, so the current bill already includes it. Their minimum is not published as one number, so we assume 1,024.
+> GPT-5.4 and GPT-4o mini: caching happens by itself at fixed intervals and writes cost nothing extra, so the current bill already includes it. GPT-5.4 keeps entries "typically" around 30 minutes; for GPT-4o mini we use 5. Their minimum is not published as one number, so we assume 1,024.
 >
 > GPT-4o mini is shut down on 2027-01-14: https://developers.openai.com/api/docs/deprecations (checked 2026-12-24).
 
@@ -75,7 +75,7 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
   - Batch: 50% off, also on cached tokens
 - Gemini 2.5 Flash-Lite (small, legacy): input $0.1 / output $0.4 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
   - Prompt caching: write $0.1 / read $0.01 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-22
-  - Batch: 50% off, not combined with caching
+  - Batch: 50% off, but cached tokens keep their price
 
 > Minimum prefix 4,096 tokens on Gemini 3 and 4, 2,048 on 2.5: https://ai.google.dev/gemini-api/docs/caching (checked 2026-12-22). Automatic caching is on by default with a minimum lifetime of 5 minutes on Gemini 4 and no published lifetime on older models, where we assume the same.
 >
@@ -87,19 +87,19 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
 
 - Mistral Large 4 (flagship): input $0.7 / output $2.1 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-22
   - Prompt caching: write $0.7 / read $0.07 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-22
-  - Batch: 50% off, not combined with caching
+  - Batch: 50% off, also on cached tokens
 - Mistral 5 Flash (mid, preview): input $0.21 / output $0.6 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-22
   - Prompt caching: write $0.21 / read $0.025 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-22
-  - Batch: 50% off, not combined with caching
+  - Batch: 50% off, also on cached tokens
 - Mistral 5 Nano (small, preview): input $0.105 / output $0.3 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-22
   - Prompt caching: write $0.105 / read $0.0125 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-22
-  - Batch: 50% off, not combined with caching
+  - Batch: 50% off, also on cached tokens
 
 > Batch is 50% off: https://docs.mistral.ai/inference/batch-processing. Minimum 64 tokens for a cache hit: https://docs.mistral.ai/inference/conversations/advanced/prompt-caching (both checked 2026-12-22).
 >
 > The marketing page https://mistral.ai/pricing mentions $0.5 / $1.5 for "Mistral Large" in its FAQ. We use the documentation table, which matches the model's own page.
 >
-> Batch and caching together: not documented, so we do not combine them.
+> Batch also halves the price of cached tokens: the Batch view of the price table (checked 2026-12-24).
 
 ## DeepSeek
 

@@ -68,6 +68,7 @@ export function Results({ report, voice = "you", children }: { report: Report; v
   const lean = isLean(report);
   const weak = missesQuality(report);
   const mine = voice === "you";
+  const from = report.lines.map((r) => getModel(r.line.modelId).priceFrom).find(Boolean);
   const Heading = mine ? "h2" : "h1";
   const sub = mine ? "h3" : "h2";
   return (
@@ -76,7 +77,7 @@ export function Results({ report, voice = "you", children }: { report: Report; v
       {weak && <p>The saving below only makes the present model cheaper. It does not make it good enough. The text below names one that is, and its price.</p>}
       {small && !weak && <p>We found {usd(report.monthlySavings)} a month. {lean ? "That is probably not worth an engineer's afternoon, so we suggest changing nothing." : "It is a large part of a small bill, so switch only if that is quick to do."}</p>}
       <dl className="headline">
-        <div><dt>{mine ? "You pay now" : "Now"}</dt><dd>{usd(report.currentMonthly)}<small>a month</small></dd></div>
+        <div><dt>{from ? `${mine ? "You pay from" : "From"} ${from}` : mine ? "You pay now" : "Now"}</dt><dd>{usd(report.currentMonthly)}<small>a month</small></dd></div>
         <div><dt>{mine ? "You could pay" : "Could be"}</dt><dd className="good">{usd(report.optimisedMonthly)}<small>a month</small></dd></div>
         <div><dt>Saving</dt><dd>{usd(report.monthlySavings)}<small>a month, {percent(report.monthlySavings, report.currentMonthly)}</small></dd></div>
       </dl>

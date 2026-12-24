@@ -14,8 +14,8 @@ const TTL_UNKNOWN = 5;
 /** Where a provider does not publish the shortest prefix it caches, assume 1,024 tokens. */
 const MIN_UNKNOWN = 1024;
 
-const half = { discount: 0.5, stacksWithCache: true };
-const halfNoStack = { discount: 0.5, stacksWithCache: false };
+const half = { discount: 0.5, onCached: 0.5 };
+const halfNoStack = { discount: 0.5, onCached: null };
 
 /** GPT-6. By default the whole prompt up to the newest message is cached, so a fixed start with a changing end does not match. Hence not automatic. */
 const openai = (id: string, name: string, size: Model["size"], input: number, output: number, read: number, write: number): Model => ({
@@ -38,7 +38,7 @@ export const MODELS: readonly Model[] = [
   openai("gpt-6.1-terra", "GPT-6.1 Terra", "mid", 1, 5, 0.05, 1.25),
   openai("gpt-6-luna", "GPT-6 Luna", "small", 0.1, 0.5, 0.01, 0.125),
   { id: "gpt-5.4", name: "GPT-5.4", provider: "OpenAI", size: "mid", status: "legacy", input: 2.5, output: 15,
-    cache: { read: 0.25, write: 2.5, minTokens: MIN_UNKNOWN, ttlMinutes: TTL_UNKNOWN, automatic: true }, batch: half, source: OPENAI, checked },
+    cache: { read: 0.25, write: 2.5, minTokens: MIN_UNKNOWN, ttlMinutes: 30, automatic: true }, batch: half, source: OPENAI, checked },
   { id: "gpt-4o-mini", name: "GPT-4o mini", provider: "OpenAI", size: "small", status: "legacy", input: 0.15, output: 0.6,
     cache: { read: 0.075, write: 0.15, minTokens: MIN_UNKNOWN, ttlMinutes: TTL_UNKNOWN, automatic: true }, batch: halfNoStack, source: OPENAI, checked,
     note: "OpenAI shuts this model down on 14 January 2027 and names GPT-6 Luna as the replacement." },
@@ -56,18 +56,18 @@ export const MODELS: readonly Model[] = [
   gemini4("gemini-4-hydrogen", "Gemini 4 Hydrogen", "mid", 1.5, 7.5, 0.075),
   { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash", provider: "Google", size: "mid", status: "current", input: 1.5, output: 7.5,
     cache: { read: 0.15, write: 1.5, minTokens: 4096, ttlMinutes: TTL_UNKNOWN, automatic: true }, batch: half, source: GOOGLE, checked,
-    note: "Uses the price that starts on 1 January 2027. Until then it is half of this." },
+    priceFrom: "1 January 2027", note: "Uses the price that starts on 1 January 2027. Until then it is half of this." },
   { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite", provider: "Google", size: "small", status: "current", input: 0.3, output: 2.5,
     cache: { read: 0.03, write: 0.3, minTokens: 4096, ttlMinutes: TTL_UNKNOWN, automatic: true }, batch: half, source: GOOGLE, checked },
   { id: "gemini-2.5-flash-lite", name: "Gemini 2.5 Flash-Lite", provider: "Google", size: "small", status: "legacy", input: 0.1, output: 0.4,
-    cache: { read: 0.01, write: 0.1, minTokens: 2048, ttlMinutes: TTL_UNKNOWN, automatic: true }, batch: halfNoStack, source: GOOGLE, checked },
+    cache: { read: 0.01, write: 0.1, minTokens: 2048, ttlMinutes: TTL_UNKNOWN, automatic: true }, batch: { discount: 0.5, onCached: 0 }, source: GOOGLE, checked },
 
   { id: "mistral-large-4-0", name: "Mistral Large 4", provider: "Mistral", size: "flagship", status: "current", input: 0.7, output: 2.1,
-    cache: { read: 0.07, write: 0.7, minTokens: 64, ttlMinutes: TTL_UNKNOWN, automatic: false }, batch: halfNoStack, source: MISTRAL, checked },
+    cache: { read: 0.07, write: 0.7, minTokens: 64, ttlMinutes: TTL_UNKNOWN, automatic: false }, batch: half, source: MISTRAL, checked },
   { id: "mistral-5-flash", name: "Mistral 5 Flash", provider: "Mistral", size: "mid", status: "preview", input: 0.21, output: 0.6,
-    cache: { read: 0.025, write: 0.21, minTokens: 64, ttlMinutes: TTL_UNKNOWN, automatic: false }, batch: halfNoStack, source: MISTRAL, checked },
+    cache: { read: 0.025, write: 0.21, minTokens: 64, ttlMinutes: TTL_UNKNOWN, automatic: false }, batch: half, source: MISTRAL, checked },
   { id: "mistral-5-nano", name: "Mistral 5 Nano", provider: "Mistral", size: "small", status: "preview", input: 0.105, output: 0.3,
-    cache: { read: 0.0125, write: 0.105, minTokens: 64, ttlMinutes: TTL_UNKNOWN, automatic: false }, batch: halfNoStack, source: MISTRAL, checked },
+    cache: { read: 0.0125, write: 0.105, minTokens: 64, ttlMinutes: TTL_UNKNOWN, automatic: false }, batch: half, source: MISTRAL, checked },
 
   { id: "deepseek-v4-pro", name: "DeepSeek V4 Pro", provider: "DeepSeek", size: "flagship", status: "current", input: 1.32, output: 3.96,
     cache: { read: 0.044, write: 1.32, minTokens: MIN_UNKNOWN, ttlMinutes: 120, automatic: true }, batch: null, source: DEEPSEEK, checked,

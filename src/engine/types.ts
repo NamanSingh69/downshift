@@ -18,10 +18,12 @@ export interface Model {
   output: number;
   /** automatic: the provider reuses a repeated start of the prompt without being asked, so today's bill already has it. */
   cache: { read: number; write: number; minTokens: number; ttlMinutes: number; automatic: boolean } | null;
-  /** stacksWithCache is false unless the provider publishes a batch price for cached tokens. */
-  batch: { discount: number; stacksWithCache: boolean } | null;
+  /** onCached is the discount on cached tokens inside a batch, null where the provider does not combine the two or does not say. */
+  batch: { discount: number; onCached: number | null } | null;
   source: string;
   checked: string;
+  /** Set when the price above is published but not yet charged. */
+  priceFrom?: string;
   note?: string;
 }
 
