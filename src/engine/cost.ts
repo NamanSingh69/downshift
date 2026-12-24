@@ -15,6 +15,8 @@ export const MIN_SWITCH_SHARE = 0.05;
 export const MIN_SWITCH_USD = 1;
 /** Prices this close count as equal, and then the better model wins. */
 export const TIE_SHARE = 0.05;
+/** Stored with every report. Change it with each change of a price or a rule (add a letter for a second one on the same day). */
+export const RULES = "2026-12-24";
 
 const TIER_NAME: Record<Tier, string> = { 1: "frontier", 2: "strong", 3: "basic", 4: "unsuitable" };
 const TIER_LIMIT: Record<Quality, Tier> = { frontier: 1, "good-enough": 2, cheapest: 3 };
@@ -199,5 +201,6 @@ export function analyse(lines: readonly WorkloadLine[]): Report {
     lines: results, currentMonthly, optimisedMonthly, monthlySavings, annualSavings: monthlySavings * 12, savings,
     commitmentExtra: optimisedMonthly * COMMITMENT_DISCOUNT,
     commitmentInstead: currentMonthly * COMMITMENT_DISCOUNT,
+    rules: RULES,
   };
 }

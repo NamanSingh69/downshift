@@ -29,11 +29,11 @@ function LeverChart({ report, sub: Sub }: { report: Report; sub: Sub }) {
   );
 }
 
-function LineCard({ r, sub: Sub }: { r: LineResult; sub: Sub }) {
+function LineCard({ r, sub: Sub, old }: { r: LineResult; sub: Sub; old: boolean }) {
   const now = getModel(r.line.modelId);
   const next = getModel(r.recommendedModelId);
   const mine = tierFor(now.id, r.line.task);
-  const effort = next.id !== now.id && effortNote(next.id, r.line.task);
+  const effort = !old && next.id !== now.id && effortNote(next.id, r.line.task);
   return (
     <article className="card">
       <Sub className="sub">{r.line.label}</Sub>
@@ -41,19 +41,19 @@ function LineCard({ r, sub: Sub }: { r: LineResult; sub: Sub }) {
         <span>{now.name} <b>{usd(r.currentCost)}</b></span><span aria-hidden="true">→</span><span className="sr">changes to</span>
         <span>{next.name}{r.routedModelId && <> plus {getModel(r.routedModelId).name} for {Math.round(ROUTED_SHARE * 100)}%</>} <b>{usd(r.optimisedCost)}</b></span>
       </p>
-      <p>{r.reason}</p>
-      {[...new Set([now, next, ...(r.routedModelId ? [getModel(r.routedModelId)] : [])])].filter((m) => m.note).map((m) => <p key={m.id} className="hint">{m.name}: {m.note}</p>)}
+      <p className="reason">{r.reason}</p>
+      {!old && [...new Set([now, next, ...(r.routedModelId ? [getModel(r.routedModelId)] : [])])].filter((m) => m.note).map((m) => <p key={m.id} className="hint">{m.name}: {m.note}</p>)}
       {effort && <p className="hint">{next.name}: {effort}</p>}
-      <p className="hint">Models that meet your quality choice, with caching and batch used. First the cheapest, or a better one within 5% of its price. Then the next cheapest.</p>
+      <p className="hint">Models that meet your quality choice, with caching and batch used.{!old && " First the cheapest, or a better one within 5% of its price. Then the next cheapest."}</p>
       <div className="scroll" tabIndex={0} role="region" aria-label={`Best options for ${r.line.label}`}>
         <table>
-          <thead><tr><th scope="col">Model</th><th scope="col">Per month</th><th scope="col">Quality</th><th scope="col">Trade-off</th></tr></thead>
+          <thead><tr><th scope="col">Model</th><th scope="col">Per month</th><th scope="col">Quality</th>{!old && <th scope="col">Trade-off</th>}</tr></thead>
           <tbody>
             {r.options.map((o) => {
               const m = getModel(o.modelId);
               const t = tierFor(o.modelId, r.line.task);
               return <tr key={o.modelId}><th scope="row">{m.name}<small>{m.provider}</small></th><td>{usd(o.monthlyCost)}</td><td>{TIER_LABEL[o.tier]}</td>
-                <td>{m.id === now.id ? "The model you use now" : `${t.basis}. Yours: ${mine.basis}.`}</td></tr>;
+                {!old && <td>{m.id === now.id ? "The model you use now" : `${t.basis}. Yours: ${mine.basis}.`}</td>}</tr>;
             })}
           </tbody>
         </table>
@@ -62,8 +62,11 @@ function LineCard({ r, sub: Sub }: { r: LineResult; sub: Sub }) {
   );
 }
 
-/** "you" for the person who ran it, "they" for people who opened a shared link. */
-export function Results({ report, voice = "you", children }: { report: Report; voice?: "you" | "they"; children?: ReactNode }) {
+/**
+ * "you" for the person who ran it, "they" for people who opened a shared link.
+ * An old report was made with other prices or rules, so it shows only what was stored: none of today's scores, notes and assumptions.
+ */
+export function Results({ report, voice = "you", old = false, children }: { report: Report; voice?: "you" | "they"; old?: boolean; children?: ReactNode }) {
   const small = report.monthlySavings < EFFICIENT_BELOW;
   const lean = isLean(report);
   const weak = missesQuality(report);
@@ -75,7 +78,7 @@ export function Results({ report, voice = "you", children }: { report: Report; v
   return (
     <>
       <Heading className="figure">{weak ? `${report.lines.length > 1 ? "Not every model meets" : mine ? "Your model does not meet" : "This model does not meet"} the quality ${mine ? "you" : "they"} chose` : upgrade ? (mine ? "You can get the quality you chose at no extra cost" : "This setup can reach the quality they chose at no extra cost") : lean ? (mine ? "Your setup is already lean" : "This LLM setup is already lean") : small ? "There is little money to save here" : `${mine ? "You" : "They"} could save ${usd(report.annualSavings)} a year`}</Heading>
-      {weak && <p>Any saving below only makes the present model cheaper. It does not make it good enough. The text below names one that is, and its price.</p>}
+      {weak && <p>Any saving below only makes the present model cheaper. It does not make it good enough.{!old && " The text below names one that is, and its price."}</p>}
       {upgrade && <p>{mine ? "Your" : "The"} present setup does not meet that quality. The change below fixes this and saves {usd(report.monthlySavings)} a month.</p>}
       {small && !weak && !upgrade && <p>We found {usd(report.monthlySavings)} a month. {lean ? "That is probably not worth an engineer's afternoon, so we suggest changing nothing." : "It is a large part of a small bill, so switch only if that is quick to do."}</p>}
       <dl className="headline">
@@ -85,9 +88,9 @@ export function Results({ report, voice = "you", children }: { report: Report; v
       </dl>
       {!lean && <p>Test before you switch: run about 50 of {mine ? "your" : "the"} real prompts through the new model and compare the answers. Models that think before answering bill that as output, so check the token counts too.</p>}
       <LeverChart report={report} sub={sub} />
-      {report.lines.map((r) => <LineCard key={r.line.id} r={r} sub={sub} />)}
+      {report.lines.map((r) => <LineCard key={r.line.id} r={r} sub={sub} old={old} />)}
       {children}
-      <details>
+      {old ? <p className="hint">This report was made with earlier rules, so today's list of assumptions is not shown: it may not fit these numbers.</p> : <details>
         <summary>What these numbers assume</summary>
         <ul>
           <li>List prices in US dollars, checked on {getModel(report.lines[0]?.line.modelId ?? "gpt-6-luna").checked}. Taxes and private discounts are left out.</li>
@@ -101,7 +104,7 @@ export function Results({ report, voice = "you", children }: { report: Report; v
           <li>Routing assumes {Math.round(ROUTED_SHARE * 100)}% of requests are easy enough for a model one level down. We never do that for work that must stay frontier.</li>
           <li>A commitment costs more than list price if you use less than {Math.round((1 - COMMITMENT_DISCOUNT) * 100)}% of it. So we offer Meterline's discount only on a bill of {usd(COMMITMENT_MIN_USD)} a month or more, with at least {Math.round((1 - COMMITMENT_DISCOUNT) * 100)}% of it from steady work. Steady means requests that cannot wait, in a workload with {STEADY_FROM.toLocaleString("en-US")} or more a month. We do not ask how your use changes from month to month, so if it goes up and down a lot, do not commit.</li>
         </ul>
-      </details>
+      </details>}
     </>
   );
 }

@@ -2,7 +2,7 @@ import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { ZodType } from "zod";
 import { analyse } from "../src/engine/cost";
-import type { Report } from "../src/engine/types";
+import type { Report, StoredReport } from "../src/engine/types";
 import { intakeRequest, leadRequest, reportRequest } from "../src/shared/api";
 import { isLean, qualityFirst } from "../src/shared/thresholds";
 import * as cfg from "./config";
@@ -39,9 +39,9 @@ async function read<T>(c: Ctx, schema: ZodType<T>): Promise<T | null> {
   return parsed.success ? parsed.data : null;
 }
 
-async function loadReport(c: Ctx, id: string): Promise<Report | null> {
-  const row = await c.env.DB.prepare("SELECT data FROM reports WHERE id = ?").bind(id).first<{ data: string }>();
-  return row ? (JSON.parse(row.data) as Report) : null;
+async function loadReport(c: Ctx, id: string): Promise<StoredReport | null> {
+  const row = await c.env.DB.prepare("SELECT data, created_at FROM reports WHERE id = ?").bind(id).first<{ data: string; created_at: number }>();
+  return row ? { ...(JSON.parse(row.data) as Report), createdAt: row.created_at } : null;
 }
 
 app.use("*", async (c, next) => {

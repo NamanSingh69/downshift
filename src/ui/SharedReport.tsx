@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
-import type { Report } from "../engine/types";
+import { RULES } from "../engine/cost";
+import type { StoredReport } from "../engine/types";
 import { call, type Result } from "./api";
 import { Results } from "./Results";
 
 export function SharedReport({ id }: { id: string }) {
-  const [state, setState] = useState<Result<Report> | null>(null);
+  const [state, setState] = useState<Result<StoredReport> | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
-    void call<Report>(`/api/reports/${encodeURIComponent(id)}`, null).then((r) => { if (current) setState(r); });
+    void call<StoredReport>(`/api/reports/${encodeURIComponent(id)}`, null).then((r) => { if (current) setState(r); });
     return () => { current = false; };
   }, [id, attempt]);
 
@@ -25,10 +26,15 @@ export function SharedReport({ id }: { id: string }) {
       </main>
     );
   }
+  return <SharedPage report={state.data} />;
+}
+
+export function SharedPage({ report }: { report: StoredReport }) {
+  const made = new Date(report.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return (
     <main className="shared">
-      <p className="hint">Someone shared this LLM cost report with you.</p>
-      <Results report={state.data} voice="they" />
+      <p className="hint">Someone shared this LLM cost report with you. It was made on {made}. Prices and our rules may have changed since.</p>
+      <Results report={report} voice="they" old={report.rules !== RULES} />
       <section className="card cta">
         <h2>What should your bill be?</h2>
         <p>Describe your setup in a sentence and get the same breakdown. Free, no login.</p>

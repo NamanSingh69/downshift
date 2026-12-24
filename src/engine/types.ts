@@ -78,4 +78,8 @@ export interface Report {
   commitmentExtra: number;
   /** What the same commitment saves someone who changes nothing. An alternative to the headline, not an addition. */
   commitmentInstead: number;
+  /** Which version of the prices and rules made it. Reports stored before 24 December 2026 have none. */
+  rules?: string;
 }
+/** As the server returns it. The time is in milliseconds. */
+export type StoredReport = Report & { createdAt: number };

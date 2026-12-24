@@ -72,6 +72,7 @@ Worst case at paid prices: 300 x (about 3,500 input tokens x $0.30 + 2,048 outpu
 
 - Sign-ups: 5 an hour per visitor. Email: 3 a day per address and 90 a day in total, so the form cannot flood someone's inbox. The email contains nothing the sender typed.
 - Counters store a salted hash of the IP address with a salt that changes daily. They are deleted after two days.
+- A report is stored as it was calculated, with the date of the rules (`RULES` in `src/engine/cost.ts`). The shared page always shows when it was made. If the rules have changed since, it leaves out today's scores, notes and assumptions, because the report was not made with them.
 - Public pages read only the `reports` table. Email and company are in `leads`. Workload names are dropped before saving, because people type client names there.
 - If a limit is reached or email fails, the visitor is told so. We never say "sent" to a person when it was not. The one exception is meant for bots: whoever fills the hidden field is told "sent", and nothing is stored.
 

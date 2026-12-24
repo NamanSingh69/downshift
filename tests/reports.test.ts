@@ -1,6 +1,6 @@
 import { inflateSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { analyse } from "../src/engine/cost";
+import { RULES, analyse } from "../src/engine/cost";
 import type { Report, WorkloadLine } from "../src/engine/types";
 import { exampleLines } from "../src/shared/storage";
 import { LEADS_PER_IP } from "../worker/config";
@@ -26,6 +26,12 @@ describe("reports", () => {
     const id = await create(env);
     const got = (await (await app.request(`/api/reports/${id}`, {}, env)).json()) as Report;
     expect(got.annualSavings).toBeCloseTo(analyse(big()).annualSavings, 6);
+  });
+  it("tells when a stored report was made and by which rules", async () => {
+    const env = testEnv();
+    const got = (await (await app.request(`/api/reports/${await create(env)}`, {}, env)).json()) as { createdAt: number; rules: string };
+    expect(Math.abs(Date.now() - got.createdAt)).toBeLessThan(60_000);
+    expect(got.rules).toBe(RULES);
   });
   it("shows no email, company or workload name anywhere in public", async () => {
     const env = testEnv();

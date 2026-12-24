@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { COMMITMENT_MIN_USD, STEADY_FROM, analyse, analyseLine, cacheHitRate, commitmentOffer, monthlyCost } from "../src/engine/cost";
+import { COMMITMENT_MIN_USD, RULES, STEADY_FROM, analyse, analyseLine, cacheHitRate, commitmentOffer, monthlyCost } from "../src/engine/cost";
 import { MODELS, getModel } from "../src/engine/models";
 import { tierFor } from "../src/engine/tiers";
 import { EFFICIENT_BELOW, isLean } from "../src/shared/thresholds";
@@ -347,5 +348,17 @@ describe("price data", () => {
     expect(getModel("together/deepseek-v4.1-flash")).toMatchObject({ name: "DeepSeek V4.1 Flash 1214 (open weights)", input: 0.24 });
     expect(getModel("gemini-helium")).toMatchObject({ input: 1.5, output: 7.5, cache: { read: 0.075 } });
     expect(tierFor("gemini-helium", "chat")).toMatchObject({ tier: 1, lowerAtDefault: false });
+  });
+});
+
+describe("rules date", () => {
+  it("changes whenever a price or a result changes, because stored reports are compared with it", () => {
+    const results = MODELS.flatMap((m) => TASKS.flatMap((task) => QUALITIES.map((quality) => {
+      const r = analyseLine(line({ modelId: m.id, task, quality, prefixShare: 0.6, batchShare: 0.3 }));
+      return [m.id, r.currentCost.toFixed(2), r.optimisedCost.toFixed(2), r.recommendedModelId, r.routedModelId];
+    })));
+    const print = createHash("sha256").update(JSON.stringify(results)).digest("hex").slice(0, 12);
+    // Red? Set RULES in src/engine/cost.ts to today's date, then put both new values here.
+    expect([RULES, print]).toEqual(["2026-12-24", "95cb234abf52"]);
   });
 });

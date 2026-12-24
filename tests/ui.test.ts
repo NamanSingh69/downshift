@@ -1,11 +1,12 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { analyse } from "../src/engine/cost";
+import { RULES, analyse } from "../src/engine/cost";
 import type { WorkloadLine } from "../src/engine/types";
 import { exampleLines } from "../src/shared/storage";
 import { Results } from "../src/ui/Results";
 import { Save } from "../src/ui/Save";
+import { SharedPage } from "../src/ui/SharedReport";
 
 const page = (over: Partial<WorkloadLine>): string =>
   renderToStaticMarkup(createElement(Results, { report: analyse(exampleLines().map((l) => ({ ...l, ...over }))) }));
@@ -46,6 +47,25 @@ describe("results page", () => {
   });
   it("warns that GPT-4o mini is about to be shut down", () => {
     expect(page(weak)).toMatch(/14 January 2027/);
+  });
+});
+
+describe("shared report", () => {
+  const shared = (rules: string | undefined): string => {
+    const report = { ...analyse(exampleLines().map((l) => ({ ...l, modelId: "deepseek-flash" }))), rules, createdAt: Date.UTC(2026, 11, 22, 23, 30) };
+    return renderToStaticMarkup(createElement(SharedPage, { report }));
+  };
+  it("shows its date and that prices and rules may have changed", () => {
+    for (const rules of [RULES, undefined]) expect(shared(rules)).toMatch(/made on 22 December 2026\. Prices and our rules may have changed since/);
+  });
+  it("shows no assumptions, model notes or scores that an older report was not made with", () => {
+    const today = /What these numbers assume|GPT-6 is priced without caching|average for|Average price for|Intelligence Index|within 5%/;
+    expect(shared(RULES)).toMatch(today);
+    for (const rules of [undefined, "2026-12-01"]) {
+      const html = shared(rules).replace(/<p class="reason">.*?<\/p>/g, ""); // the stored text of the report itself
+      expect(html).not.toMatch(today);
+      expect(html).toMatch(/made with earlier rules/);
+    }
   });
 });
 
