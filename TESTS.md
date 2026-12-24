@@ -1,6 +1,6 @@
 # Tests
 
-86 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+88 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -14,6 +14,8 @@ The cost engine: prices, each saving, no double counting, what may be recommende
 - current cost: counts caching and batching the user already has, so they are not sold back as savings
 - caching: does nothing when the repeated prefix is under the provider's minimum
 - caching: never makes the bill higher, even when traffic is too thin to keep the cache warm
+- caching that is on but does not pay: puts the paid cache writes in today's bill
+- caching that is on but does not pay: advises to leave it off, and does not advise to cache
 - batch: halves the waiting share where the provider sells batch
 - batch: does not stack batch with caching on Groq, whose docs say the discounts do not combine
 - published rules for caching and batch together: halves cached tokens in a Mistral batch, as its price table does

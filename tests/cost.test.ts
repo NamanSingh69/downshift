@@ -55,6 +55,25 @@ describe("caching", () => {
   });
 });
 
+describe("caching that is on but does not pay", () => {
+  const thin = (over: Partial<WorkloadLine>): WorkloadLine =>
+    line({ quality: "frontier", requestsPerMonth: 30, inputTokens: 20_000, outputTokens: 500, prefixShare: 0.9, alreadyCaching: true, ...over });
+  it("puts the paid cache writes in today's bill", () => {
+    // 30 x (18,000 x about $5 + 2,000 x $4 + 500 x $20) / 1M = $3.23, against $2.70 without caching
+    const r = analyseLine(thin({ modelId: "claude-opus-5-6" }));
+    expect(r.currentCost).toBeCloseTo(3.23, 2);
+    expect(analyseLine(thin({ modelId: "claude-opus-5-6", alreadyCaching: false })).currentCost).toBeCloseTo(2.7, 6);
+  });
+  it("advises to leave it off, and does not advise to cache", () => {
+    const r = analyseLine(thin({ modelId: "gemini-helium", requestsPerMonth: 500, inputTokens: 90_000 }));
+    expect(r.recommendedModelId).toBe("gemini-helium");
+    expect(r.savings.caching).toBeGreaterThan(1);
+    expect(r.optimisedCost).toBeCloseTo(monthlyCost(getModel("gemini-helium"), r.line, { requests: 500, caching: false, batching: false }), 6);
+    expect(r.reason).toMatch(/costs more than it saves at this volume, so leave it off/);
+    expect(r.reason).not.toMatch(/can be cached/);
+  });
+});
+
 describe("batch", () => {
   it("halves the waiting share where the provider sells batch", () => {
     const m = getModel("gpt-6.2-sol");

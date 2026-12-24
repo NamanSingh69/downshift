@@ -24,10 +24,11 @@ export function cacheHitRate(requestsPerMonth: number, ttlMinutes: number): numb
   return 1 - Math.exp((-requestsPerMonth * ttlMinutes) / MINUTES_PER_MONTH);
 }
 
-interface Settings { requests: number; caching: boolean; batching: boolean }
+/** asSet: price the settings as they are, also where caching costs more than it saves. Otherwise a discount is used only when it lowers the bill. */
+interface Settings { requests: number; caching: boolean; batching: boolean; asSet?: boolean }
 
-/** Monthly USD for `requests` requests on one model. Every discount is used only when it lowers the bill. */
-export function monthlyCost(model: Model, line: WorkloadLine, { requests, caching, batching }: Settings): number {
+/** Monthly USD for `requests` requests on one model. */
+export function monthlyCost(model: Model, line: WorkloadLine, { requests, caching, batching, asSet = false }: Settings): number {
   const prefix = line.inputTokens * line.prefixShare;
   const plain = line.inputTokens * model.input + line.outputTokens * model.output;
   let cached = plain;
@@ -35,13 +36,15 @@ export function monthlyCost(model: Model, line: WorkloadLine, { requests, cachin
   if (model.cache && (caching || model.cache.automatic) && prefix >= model.cache.minTokens) {
     const hit = cacheHitRate(requests, model.cache.ttlMinutes);
     const prefixPrice = hit * model.cache.read + (1 - hit) * model.cache.write;
-    cached = Math.min(plain, plain - prefix * model.input + prefix * prefixPrice);
+    cached = plain - prefix * model.input + prefix * prefixPrice;
+    if (!asSet) cached = Math.min(plain, cached);
     reads = prefix * hit * model.cache.read;
   }
   let waiting = cached;
   if (batching && model.batch) {
     const { discount, onCached } = model.batch;
-    waiting = Math.min(cached, plain * (1 - discount), onCached === null ? Infinity : cached * (1 - discount) + reads * (discount - onCached));
+    const both = onCached === null ? Infinity : cached * (1 - discount) + reads * (discount - onCached);
+    waiting = Math.min(cached, both, asSet && onCached !== null ? Infinity : plain * (1 - discount));
   }
   const perRequest = (1 - line.batchShare) * cached + line.batchShare * waiting;
   return (requests * perRequest) / 1e6;
@@ -50,11 +53,11 @@ export function monthlyCost(model: Model, line: WorkloadLine, { requests, cachin
 /** One or two models sharing the traffic. */
 interface Plan { main: Model; easy: Model | null }
 
-function planCost(plan: Plan, line: WorkloadLine, caching: boolean, batching: boolean): number {
+function planCost(plan: Plan, line: WorkloadLine, caching: boolean, batching: boolean, asSet = false): number {
   const all = line.requestsPerMonth;
-  if (!plan.easy) return monthlyCost(plan.main, line, { requests: all, caching, batching });
-  return monthlyCost(plan.main, line, { requests: all * (1 - ROUTED_SHARE), caching, batching }) +
-    monthlyCost(plan.easy, line, { requests: all * ROUTED_SHARE, caching, batching });
+  if (!plan.easy) return monthlyCost(plan.main, line, { requests: all, caching, batching, asSet });
+  return monthlyCost(plan.main, line, { requests: all * (1 - ROUTED_SHARE), caching, batching, asSet }) +
+    monthlyCost(plan.easy, line, { requests: all * ROUTED_SHARE, caching, batching, asSet });
 }
 
 const candidates = (line: WorkloadLine, limit: Tier): Model[] =>
@@ -74,7 +77,7 @@ function pick(models: readonly Model[], cost: (m: Model) => number, line: Worklo
 export function analyseLine(line: WorkloadLine): LineResult {
   const current = getModel(line.modelId);
   const limit = TIER_LIMIT[line.quality];
-  const asIs = (p: Plan): number => planCost(p, line, line.alreadyCaching, line.alreadyBatching);
+  const asIs = (p: Plan): number => planCost(p, line, line.alreadyCaching, line.alreadyBatching, true);
   const full = (p: Plan): number => planCost(p, line, true, true);
   const alone = (main: Model): Plan => ({ main, easy: null });
   const meetsNeed = (m: Model): boolean => tierFor(m.id, line.task).tier <= limit;
@@ -102,6 +105,7 @@ export function analyseLine(line: WorkloadLine): LineResult {
     caching: planCost(plan, line, true, line.alreadyBatching),
     batch: full(plan),
   };
+  const cachingLoses = planCost(plan, line, line.alreadyCaching, line.alreadyBatching) < steps.routing - 1e-9;
   const savings = {} as Record<Lever, number>;
   let running = start;
   for (const lever of LEVERS) {
@@ -114,7 +118,7 @@ export function analyseLine(line: WorkloadLine): LineResult {
   return {
     line, currentCost: start, optimisedCost: running, savings,
     recommendedModelId: plan.main.id, routedModelId: plan.easy?.id ?? null,
-    options, reason: explain(line, current, plan, savings, start, steps.downgrade > start, meetsNeed(plan.main) ? null : options[0]),
+    options, reason: explain(line, current, plan, savings, start, steps.downgrade > start, cachingLoses, meetsNeed(plan.main) ? null : options[0]),
   };
 }
 
@@ -128,7 +132,7 @@ function topOptions(line: WorkloadLine, limit: Tier, cost: (m: Model) => number,
 }
 
 /** `better` is set when the kept model is below the chosen quality: our pick among those that are not, even if it costs more. */
-function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record<Lever, number>, start: number, needsDiscounts: boolean, better: Option | null | undefined): string {
+function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record<Lever, number>, start: number, needsDiscounts: boolean, cachingLoses: boolean, better: Option | null | undefined): string {
   const parts: string[] = [];
   if (plan.main.id !== current.id) {
     const place = tierFor(plan.main.id, line.task);
@@ -137,7 +141,7 @@ function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record
   }
   if (plan.easy) parts.push(`${Math.round(ROUTED_SHARE * 100)}% of requests can go to ${plan.easy.name}, in the ${TIER_NAME[tierFor(plan.easy.id, line.task).tier]} group`);
   const notable = Math.max(MIN_SWITCH_USD, start * 0.01);
-  if (savings.caching >= notable) parts.push("the repeated part of your prompt can be cached");
+  if (savings.caching >= notable) parts.push(cachingLoses ? "caching costs more than it saves at this volume, so leave it off" : "the repeated part of your prompt can be cached");
   if (savings.batch >= notable) parts.push("work that can wait can use batch pricing");
   if (better) {
     const cost = better.monthlyCost.toLocaleString("en-US", { style: "currency", currency: "USD" });

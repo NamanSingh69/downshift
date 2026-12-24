@@ -79,7 +79,7 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
 
 > Minimum prefix 4,096 tokens on Gemini 3 and 4, 2,048 on 2.5: https://ai.google.dev/gemini-api/docs/caching (checked 2026-12-22). Automatic caching is on by default with a minimum lifetime of 5 minutes on Gemini 4 and no published lifetime on older models, where we assume the same.
 >
-> Gemini 4 cache writes cost 1.25x input from 2027-01-12. We already use that price.
+> Gemini 4 cache writes cost 1.25x input from 2027-01-12. We already use that price. A request can turn caching off, so our advice counts a cache only where it saves money (checked 2026-12-24).
 >
 > Gemini 3.8 Flash doubles on 2027-01-01 (from $0.75 / $3.75). We already use the new price.
 
