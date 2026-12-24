@@ -243,6 +243,10 @@ describe("price data", () => {
       if (m.cache) expect(m.cache.read).toBeLessThan(m.input);
     }
   });
+  it("prices DeepSeek over a whole week, because we assume even traffic and only 35 of 168 hours cost the peak price", () => {
+    // Peak: 100,000 x (3,000 x $1.32 + 400 x $3.96) / 1M = $554.40. Average: x (35 + 133 / 2) / 168 = $334.95
+    expect(analyseLine(line({ modelId: "deepseek-v4-pro", requestsPerMonth: 100_000, prefixShare: 0 })).currentCost).toBeCloseTo(334.95, 2);
+  });
   it("tells releases with different prices apart by name", () => {
     // Together sells plain V4.1 Flash for $0.30 and the 1214 release, the one the scores belong to, for $0.24
     expect(getModel("together/deepseek-v4.1-flash")).toMatchObject({ name: "DeepSeek V4.1 Flash 1214 (open weights)", input: 0.24 });

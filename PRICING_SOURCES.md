@@ -103,16 +103,18 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
 
 ## DeepSeek
 
-- DeepSeek V4 Pro (flagship): input $1.32 / output $3.96 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-22
-  - Prompt caching: write $1.32 / read $0.044 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-22
+- DeepSeek V4 Pro (flagship): input $0.7975 / output $2.3925 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-22
+  - Prompt caching: write $0.7975 / read $0.026583 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-22
   - Batch: no discount published
-- DeepSeek V4.1 Flash (small): input $0.3 / output $1.2 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-22
-  - Prompt caching: write $0.3 / read $0.006 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-22
+- DeepSeek V4.1 Flash (small): input $0.18125 / output $0.725 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-22
+  - Prompt caching: write $0.18125 / read $0.003625 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-22
   - Batch: no discount published
 
 > Caching is on by default and lasts "a few hours to a few days": https://api-docs.deepseek.com/guides/kv_cache (checked 2026-12-22). We use 2 hours. The minimum length is not published, so we assume 1,024 tokens.
 >
-> Peak-hour prices. Off-peak hours cost half. No batch discount is published. DeepSeek offers two text models, so there is no separate mid-tier one.
+> The prices above are averages over a week. List prices per 1M tokens at peak: V4 Pro input $1.32, cached $0.044, output $3.96; V4.1 Flash $0.30, $0.006, $1.20. Peak is 01:00 to 04:00 and 06:00 to 10:00 UTC, Monday to Friday except Chinese public holidays (checked 2026-12-24). All other hours cost half, so the average is (35 + 133 / 2) / 168 = 60.4% of peak.
+>
+> No batch discount is published. DeepSeek offers two text models, so there is no separate mid-tier one.
 
 ## Groq
 

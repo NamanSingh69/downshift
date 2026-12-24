@@ -7,7 +7,7 @@ export type Quality = (typeof QUALITIES)[number];
 /** 1 = frontier, 2 = strong, 3 = basic, 4 = not suitable for this task. */
 export type Tier = 1 | 2 | 3 | 4;
 
-/** All prices are USD per 1M tokens, copied from the page in `source` on `checked`. */
+/** All prices are USD per 1M tokens, copied from the page in `source` on `checked`. DeepSeek is the exception: the average of its peak and off-peak price. */
 export interface Model {
   id: string;
   name: string;

@@ -32,6 +32,17 @@ const gemini4 = (id: string, name: string, size: Model["size"], input: number, o
   note: "Cache writes are priced at 1.25x input, which Google starts charging on 12 January 2027.",
 });
 
+/** DeepSeek charges the peak price in 35 of the 168 hours of a week and half of it in the rest. We assume even traffic, so we use the average. */
+const PEAK_AVERAGE = (35 + (168 - 35) / 2) / 168;
+const deepseek = (id: string, name: string, size: Model["size"], input: number, output: number, read: number, note = ""): Model => {
+  const average = (peak: number): number => Number((peak * PEAK_AVERAGE).toFixed(6));
+  return {
+    id, name, provider: "DeepSeek", size, status: "current", input: average(input), output: average(output),
+    cache: { read: average(read), write: average(input), minTokens: MIN_UNKNOWN, ttlMinutes: 120, automatic: true }, batch: null, source: DEEPSEEK, checked,
+    note: `Average price for requests spread evenly over the week. Peak hours (01:00 to 04:00 and 06:00 to 10:00 UTC, Monday to Friday) cost $${input} / $${output} per million tokens, all other hours half.${note}`,
+  };
+};
+
 export const MODELS: readonly Model[] = [
   openai("gpt-6.3-astra", "GPT-6.3 Astra", "flagship", 8, 40, 0.4, 10),
   openai("gpt-6.2-sol", "GPT-6.2 Sol", "mid", 2, 10, 0.1, 2.5),
@@ -69,12 +80,8 @@ export const MODELS: readonly Model[] = [
   { id: "mistral-5-nano", name: "Mistral 5 Nano", provider: "Mistral", size: "small", status: "preview", input: 0.105, output: 0.3,
     cache: { read: 0.0125, write: 0.105, minTokens: 64, ttlMinutes: TTL_UNKNOWN, automatic: false }, batch: half, source: MISTRAL, checked },
 
-  { id: "deepseek-v4-pro", name: "DeepSeek V4 Pro", provider: "DeepSeek", size: "flagship", status: "current", input: 1.32, output: 3.96,
-    cache: { read: 0.044, write: 1.32, minTokens: MIN_UNKNOWN, ttlMinutes: 120, automatic: true }, batch: null, source: DEEPSEEK, checked,
-    note: "Peak-hour price. Off-peak hours cost half." },
-  { id: "deepseek-flash", name: "DeepSeek V4.1 Flash", provider: "DeepSeek", size: "small", status: "current", input: 0.3, output: 1.2,
-    cache: { read: 0.006, write: 0.3, minTokens: MIN_UNKNOWN, ttlMinutes: 120, automatic: true }, batch: null, source: DEEPSEEK, checked,
-    note: "Peak-hour price. Off-peak hours cost half. DeepSeek offers two text models, so this is both its mid and its small one." },
+  deepseek("deepseek-v4-pro", "DeepSeek V4 Pro", "flagship", 1.32, 3.96, 0.044),
+  deepseek("deepseek-flash", "DeepSeek V4.1 Flash", "small", 0.3, 1.2, 0.006, " DeepSeek offers two text models, so this is both its mid and its small one."),
 
   { id: "groq/gpt-oss-120b", name: "GPT-OSS 120B (open weights)", provider: "Groq", size: "flagship", status: "current", input: 0.33, output: 0.71,
     cache: { read: 0.17, write: 0.33, minTokens: MIN_UNKNOWN, ttlMinutes: 120, automatic: true }, batch: halfNoStack, source: GROQ, checked },

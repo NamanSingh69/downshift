@@ -21,7 +21,7 @@ const RULES: Record<string, string[]> = {
     "The marketing page https://mistral.ai/pricing mentions $0.5 / $1.5 for \"Mistral Large\" in its FAQ. We use the documentation table, which matches the model's own page.",
     "Batch also halves the price of cached tokens: the Batch view of the price table (checked 2026-12-24).",
   ],
-  DeepSeek: ["Caching is on by default and lasts \"a few hours to a few days\": https://api-docs.deepseek.com/guides/kv_cache (checked 2026-12-22). We use 2 hours. The minimum length is not published, so we assume 1,024 tokens.", "Peak-hour prices. Off-peak hours cost half. No batch discount is published. DeepSeek offers two text models, so there is no separate mid-tier one."],
+  DeepSeek: ["Caching is on by default and lasts \"a few hours to a few days\": https://api-docs.deepseek.com/guides/kv_cache (checked 2026-12-22). We use 2 hours. The minimum length is not published, so we assume 1,024 tokens.", "The prices above are averages over a week. List prices per 1M tokens at peak: V4 Pro input $1.32, cached $0.044, output $3.96; V4.1 Flash $0.30, $0.006, $1.20. Peak is 01:00 to 04:00 and 06:00 to 10:00 UTC, Monday to Friday except Chinese public holidays (checked 2026-12-24). All other hours cost half, so the average is (35 + 133 / 2) / 168 = 60.4% of peak.", "No batch discount is published. DeepSeek offers two text models, so there is no separate mid-tier one."],
   Groq: [
     "Caching is automatic and expires after 2 hours without use: https://console.groq.com/docs/prompt-caching (checked 2026-12-22).",
     "Batch is 50% off and does not combine with caching: https://console.groq.com/docs/batch (checked 2026-12-22).",
