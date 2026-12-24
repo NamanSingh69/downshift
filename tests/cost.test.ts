@@ -205,6 +205,7 @@ describe("recommendations", () => {
     const l = line({ modelId: "claude-opus-5-6", quality: "cheapest", outputTokens: 60_000 });
     const names = (r: ReturnType<typeof analyseLine>): string[] => [...r.options.map((o) => o.modelId), r.recommendedModelId, r.routedModelId ?? ""];
     expect(names(analyseLine(l))).toContain("groq/gpt-oss-20b");
+    expect(names(analyseLine({ ...l, outputTokens: 80_000 }))).not.toContain("groq/gpt-oss-20b");
     for (const m of MODELS) for (const task of TASKS) for (const quality of QUALITIES) {
       const r = analyseLine({ ...l, modelId: m.id, task, quality, outputTokens: 80_000 });
       for (const id of names(r)) if (id && id !== m.id) expect(getModel(id).maxOutput ?? Infinity).toBeGreaterThanOrEqual(80_000);

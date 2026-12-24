@@ -26,9 +26,11 @@
 
 ## Day 3 — 2026-12-24
 
-**Hours worked:** About 0.1, one evening session, about 18:39 to 18:46. This is the length of the Claude Code session, as on the other days. An earlier Claude Code session in the night, committed at 05:21, is not counted here because its length was not written down.
+**Hours worked:** About 0.7, two evening sessions, about 18:39 to 18:46 and 22:20 to 22:55. This is the length of the Claude Code sessions, as on the other days. The price review that came before the second one is not counted. An earlier Claude Code session in the night, committed at 05:21, is not counted here because its length was not written down.
 
 **Shipped today:** Meterline's 20% commitment is no longer offered on a small or uneven bill, because someone who uses less than 80% of what they committed to pays more than list price. The bill must be at least $2,000 a month, and at least 80% of it must come from requests that cannot wait, in workloads with at least 4,380 requests a month. If our own advice makes the bill too small, the page says not to commit after making the changes. The rule is in the list of assumptions on the results page and in ARCHITECTURE.md. Six new tests, 67 in total. The night session fixed the advice so that it agrees with the table beside it, and stopped the text box from reading money or daily figures as a monthly volume.
+
+In the late session Claude Code worked through a separate AI review of every price and rule. The largest change: GPT-6 users no longer get a cached price they probably do not have, so the front example starts at $400 instead of $240. A model that is too weak for the chosen quality no longer gets a savings headline. Teams that cannot switch now see the commitment offer. DeepSeek is priced at its average hour. Within 5% on price the better model wins, and the advice names both scores. Gemini Helium is new, which makes 29 models. 89 tests in total.
 
 **Checked:** On 23 December at 15:32 the text box was tested again on the live site. It answered in 2.7 seconds with two workloads.
 
