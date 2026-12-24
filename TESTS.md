@@ -1,6 +1,6 @@
 # Tests
 
-89 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+93 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -27,9 +27,12 @@ The cost engine: prices, each saving, no double counting, what may be recommende
 - recommendations: never moves work to a model below the tier the user asked for, or to a preview model
 - recommendations: moves no request below frontier when the user says it must stay frontier
 - recommendations: routes easy requests only for good enough, at most one level down, and says which level
+- recommendations: replaces a model below the chosen quality whenever one that meets it costs no more than today's bill
+- recommendations: names the discounts a dearer model needs, even when the saving that is left is small
 - recommendations: says so when the current model is below the chosen quality, and names one that meets it
 - recommendations: takes the better model when two cost about the same, first by group, then by score
-- recommendations: never pays more than 5% for that, and never passes over a better model within 5%
+- recommendations: does not pay 5.6% more for a better score
+- recommendations: never pays more than 5% for that, never passes over a better model within 5%, and keeps a model only for a reason
 - recommendations: offers no model whose published limit is shorter than the answers you need
 - recommendations: puts both scores in the advice, so a drop in quality is visible
 - recommendations: says when the recommended model reaches its group only at the highest effort setting
@@ -117,6 +120,7 @@ The form survives a reload and copes with broken or blocked browser storage.
 What the page says for a given report.
 
 - results page: leads with the quality problem, not with a saving, when the model we keep is too weak
+- results page: talks about quality, not about a lean setup, when a better model costs about the same as a weak one
 - results page: shows the score at default effort next to the one we rank by
 - results page: does not call a price that starts in January what you pay now
 - results page: warns that GPT-4o mini is about to be shut down

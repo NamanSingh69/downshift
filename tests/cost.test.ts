@@ -169,6 +169,23 @@ describe("recommendations", () => {
     }
     expect(routed).toBeGreaterThan(0);
   });
+  it("replaces a model below the chosen quality whenever one that meets it costs no more than today's bill", () => {
+    // Front example as agentic work that must stay frontier: today $400, Sol with caching $240.40, Sonnet 5.6 with caching $242.50
+    const sol = analyseLine(line({ task: "agentic", quality: "frontier", prefixShare: 0.7 }));
+    expect([sol.currentCost, sol.recommendedModelId]).toEqual([400, "claude-sonnet-5-6"]);
+    expect(sol.optimisedCost).toBeCloseTo(242.5, 0);
+    expect(sol.reason).toMatch(/^GPT-6\.2 Sol is below the quality you chose for this task; Claude Sonnet 5\.6 is in the frontier group/);
+    // 2,000,000 requests on Haiku 4.5: keeping it and caching would cost $34,800, Terra costs $33,400
+    const haiku = analyseLine(line({ modelId: "claude-haiku-4-5", task: "code", quality: "frontier", requestsPerMonth: 2_000_000, inputTokens: 20_000, outputTokens: 2_000, prefixShare: 0.7 }));
+    expect(haiku.recommendedModelId).toBe("gpt-6.1-terra");
+    expect(haiku.optimisedCost).toBeCloseTo(33_400, -1);
+  });
+  it("names the discounts a dearer model needs, even when the saving that is left is small", () => {
+    for (const m of MODELS) for (const task of TASKS) for (const quality of QUALITIES) for (const prefixShare of [0.5, 0.7, 0.9]) {
+      const r = analyseLine(line({ modelId: m.id, task, quality, prefixShare, batchShare: 0.3 }));
+      if (/once the changes below are on/.test(r.reason)) expect(r.reason).toMatch(/can be cached|batch pricing/);
+    }
+  });
   it("says so when the current model is below the chosen quality, and names one that meets it", () => {
     const r = analyseLine(line({ modelId: "gpt-4o-mini", task: "agentic", quality: "frontier" }));
     expect(r.reason).toMatch(/GPT-4o mini is below the quality you chose/);
@@ -185,14 +202,25 @@ describe("recommendations", () => {
     const r = analyseLine(line({ modelId: "claude-opus-5-6", quality: "frontier", prefixShare: 0 }));
     expect(r.options.slice(0, 2).map((o) => o.modelId)).toEqual(["gemini-helium", "gemini-4-hydrogen"]);
   });
-  it("never pays more than 5% for that, and never passes over a better model within 5%", () => {
+  it("does not pay 5.6% more for a better score", () => {
+    // Helium $270, Sonnet 5.6 (Index 59 against 55) $285
+    const r = analyseLine(line({ modelId: "claude-opus-5-6", quality: "frontier", inputTokens: 2_000, outputTokens: 500, prefixShare: 0.5 }));
+    expect(r.recommendedModelId).toBe("gemini-helium");
+  });
+  it("never pays more than 5% for that, never passes over a better model within 5%, and keeps a model only for a reason", () => {
+    const limit = { frontier: 1, "good-enough": 2, cheapest: 3 } as const;
     for (const m of MODELS) for (const task of TASKS) for (const quality of QUALITIES) for (const prefixShare of [0, 0.8]) {
       const l = line({ modelId: m.id, task, quality, prefixShare });
       const r = analyseLine(l);
-      if (r.recommendedModelId === m.id) continue;
-      expect(r.options[0]?.modelId).toBe(r.recommendedModelId);
       const cost = (id: string): number => monthlyCost(getModel(id), l, { requests: l.requestsPerMonth, caching: true, batching: true });
-      const cheapest = Math.min(...r.options.map((o) => o.monthlyCost));
+      const cheapest = Math.min(...MODELS.filter((o) => o.status === "current" && tierFor(o.id, task).tier <= limit[quality]).map((o) => cost(o.id)));
+      if (r.recommendedModelId === m.id) {
+        // Too weak: kept only if everything better costs more than today. Good enough: kept only if a switch saves under 5% or $1.
+        if (tierFor(m.id, task).tier > limit[quality]) expect(cheapest).toBeGreaterThan(r.currentCost);
+        else expect(cheapest > r.currentCost || cost(m.id) - cheapest < Math.max(1, cost(m.id) * 0.05)).toBe(true);
+        continue;
+      }
+      expect(r.options[0]?.modelId).toBe(r.recommendedModelId);
       expect(cost(r.recommendedModelId)).toBeLessThanOrEqual(cheapest * 1.05 + 1e-9);
       const mine = tierFor(r.recommendedModelId, task).tier;
       for (const o of MODELS) {

@@ -19,6 +19,14 @@ describe("results page", () => {
     expect(html).not.toMatch(/could save/);
     expect(page({})).toMatch(/You could save \$[\d,]+ a year/);
   });
+  it("talks about quality, not about a lean setup, when a better model costs about the same as a weak one", () => {
+    // Today $40 on Sol, $30 on Gemini Helium, which meets the quality
+    const swap: Partial<WorkloadLine> = { task: "agentic", quality: "frontier", requestsPerMonth: 4_000, alreadyCaching: true, prefixShare: 0 };
+    const html = page(swap);
+    expect(analyse(exampleLines().map((l) => ({ ...l, ...swap }))).lines[0]?.recommendedModelId).not.toBe("gpt-6.2-sol");
+    expect(html).toMatch(/You can get the quality you chose at no extra cost/);
+    expect(html).not.toMatch(/lean|suggest changing nothing/);
+  });
   it("shows the score at default effort next to the one we rank by", () => {
     expect(page({ modelId: "claude-opus-5-6" })).toMatch(/Claude Haiku 5\.5: .*34.*22 at the default/);
   });

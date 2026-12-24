@@ -60,6 +60,8 @@ function planCost(plan: Plan, line: WorkloadLine, caching: boolean, batching: bo
     monthlyCost(plan.easy, line, { requests: all * ROUTED_SHARE, caching, batching, asSet });
 }
 
+const isBelow = (id: string, line: WorkloadLine): boolean => tierFor(id, line.task).tier > TIER_LIMIT[line.quality];
+
 const candidates = (line: WorkloadLine, limit: Tier): Model[] =>
   MODELS.filter((m) => m.status === "current" && line.outputTokens <= (m.maxOutput ?? Infinity) && tierFor(m.id, line.task).tier <= limit);
 
@@ -80,17 +82,18 @@ export function analyseLine(line: WorkloadLine): LineResult {
   const asIs = (p: Plan): number => planCost(p, line, line.alreadyCaching, line.alreadyBatching, true);
   const full = (p: Plan): number => planCost(p, line, true, true);
   const alone = (main: Model): Plan => ({ main, easy: null });
-  const meetsNeed = (m: Model): boolean => tierFor(m.id, line.task).tier <= limit;
+  const tooWeak = isBelow(current.id, line);
   const start = asIs(alone(current));
 
   // 1. Downgrade. Judge models by the bill after every discount, as the table on the page does, against today's bill.
+  // A model that is good enough has to be beaten by 5%. One that is too weak goes as soon as a better one costs no more than today.
   const priceOf = (m: Model): number => full(alone(m));
-  const main = pick(candidates(line, limit).filter((m) => priceOf(m) <= start && worthIt(priceOf(current), priceOf(m))), priceOf, line) ?? current;
+  const main = pick(candidates(line, limit).filter((m) => priceOf(m) <= start && (tooWeak || worthIt(priceOf(current), priceOf(m)))), priceOf, line) ?? current;
 
   // 2. Routing: easy requests go one tier down if that is really cheaper. Never for "must stay frontier", and
   // "cheapest" already sends everything to the cheapest suitable model.
   let easy: Model | null = null;
-  if (limit === 2 && meetsNeed(main)) {
+  if (limit === 2 && !isBelow(main.id, line)) {
     const split = (m: Model): Plan => ({ main, easy: m });
     easy = pick(candidates(line, 3).filter((m) => asIs(split(m)) <= asIs(alone(main)) && worthIt(priceOf(main), full(split(m)))), (m) => full(split(m)), line);
   }
@@ -114,11 +117,19 @@ export function analyseLine(line: WorkloadLine): LineResult {
     running = next;
   }
 
+  const needsDiscounts = steps.downgrade > start;
+  const notable = Math.max(MIN_SWITCH_USD, start * 0.01);
+  /** Worth a word: it saves something, or the new model is only cheaper because of it. */
+  const mention = (saving: number, step: number): boolean => saving >= notable || (needsDiscounts && step >= 0.01);
+  const changes: string[] = [];
+  if (mention(savings.caching, steps.routing - steps.caching)) changes.push(cachingLoses ? "caching costs more than it saves at this volume, so leave it off" : "the repeated part of your prompt can be cached");
+  if (mention(savings.batch, steps.caching - steps.batch)) changes.push("work that can wait can use batch pricing");
+
   const options = topOptions(line, limit, priceOf, main === current ? null : main);
   return {
     line, currentCost: start, optimisedCost: running, savings,
     recommendedModelId: plan.main.id, routedModelId: plan.easy?.id ?? null,
-    options, reason: explain(line, current, plan, savings, start, steps.downgrade > start, cachingLoses, meetsNeed(plan.main) ? null : options[0]),
+    options, reason: explain(line, current, plan, changes, needsDiscounts, isBelow(main.id, line) ? options[0] : undefined),
   };
 }
 
@@ -131,18 +142,17 @@ function topOptions(line: WorkloadLine, limit: Tier, cost: (m: Model) => number,
     .map((m) => ({ modelId: m.id, tier: tierFor(m.id, line.task).tier, monthlyCost: cost(m) }));
 }
 
-/** `better` is set when the kept model is below the chosen quality: our pick among those that are not, even if it costs more. */
-function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record<Lever, number>, start: number, needsDiscounts: boolean, cachingLoses: boolean, better: Option | null | undefined): string {
+/** `better` is set when the kept model is below the chosen quality: our pick among those that are not. It costs more than today's bill. */
+function explain(line: WorkloadLine, current: Model, plan: Plan, changes: string[], needsDiscounts: boolean, better: Option | undefined): string {
   const parts: string[] = [];
   if (plan.main.id !== current.id) {
     const place = tierFor(plan.main.id, line.task);
+    if (isBelow(current.id, line)) parts.push(`${current.name} is below the quality you chose for this task`);
     parts.push(`${plan.main.name} is in the ${TIER_NAME[place.tier]} group for this task (${place.basis}, ${current.name}: ${tierFor(current.id, line.task).basis}) and costs less${needsDiscounts ? " once the changes below are on" : ""}`);
     if (place.lowerAtDefault) parts.push("it reaches that group only at its highest effort setting, which writes more output tokens than we price here");
   }
   if (plan.easy) parts.push(`${Math.round(ROUTED_SHARE * 100)}% of requests can go to ${plan.easy.name}, in the ${TIER_NAME[tierFor(plan.easy.id, line.task).tier]} group`);
-  const notable = Math.max(MIN_SWITCH_USD, start * 0.01);
-  if (savings.caching >= notable) parts.push(cachingLoses ? "caching costs more than it saves at this volume, so leave it off" : "the repeated part of your prompt can be cached");
-  if (savings.batch >= notable) parts.push("work that can wait can use batch pricing");
+  parts.push(...changes);
   if (better) {
     const cost = better.monthlyCost.toLocaleString("en-US", { style: "currency", currency: "USD" });
     parts.unshift(`${current.name} is below the quality you chose for this task. ${getModel(better.modelId).name} meets it for ${cost} a month`);
@@ -152,9 +162,10 @@ function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record
   return `${text[0]?.toUpperCase()}${text.slice(1)}.`;
 }
 
-/** True when a kept model is below the chosen quality because every better one costs more. A saving is not the news there. */
-export const missesQuality = (report: Report): boolean =>
-  report.lines.some((r) => tierFor(r.recommendedModelId, r.line.task).tier > TIER_LIMIT[r.line.quality]);
+/** True when we keep a model that is below the chosen quality, because every one that meets it costs more than today's bill. */
+export const missesQuality = (report: Report): boolean => report.lines.some((r) => isBelow(r.recommendedModelId, r.line));
+/** True when a model in use today is below the chosen quality, whether we can replace it or not. */
+export const startsBelow = (report: Report): boolean => report.lines.some((r) => isBelow(r.line.modelId, r.line));
 
 /** Monthly USD saved by the commitment, or null where we do not offer it. */
 export interface CommitmentOffer { instead: number | null; extra: number | null }
