@@ -197,6 +197,9 @@ describe("recommendations", () => {
     // A document score is capped by general ability, so that cap moves too
     expect(tierFor("claude-haiku-5-5", "rag").lowerAtDefault).toBe(true);
   });
+  it("places Qwen 3.8 27B for coding by its public score, not as untested", () => {
+    expect(tierFor("groq/qwen3.8-27b", "code")).toMatchObject({ tier: 3, judged: false });
+  });
   it("never lets a document score lift a model above its general ability", () => {
     for (const m of MODELS) for (const task of ["rag", "summarisation"] as const) {
       expect(tierFor(m.id, task).tier).toBeGreaterThanOrEqual(tierFor(m.id, "chat").tier);

@@ -1,14 +1,14 @@
 import type { Task, Tier } from "./types";
 
 /**
- * Public scores read on 2026-12-22. Sources and the reasoning are in MODEL_TIERS.md.
+ * Public scores read on 2026-12-22, the Intelligence Index again on 2026-12-24. Sources and the reasoning are in MODEL_TIERS.md.
  * ii: Artificial Analysis Intelligence Index v5.1.1 at the highest effort setting, low: the same at the default one
  * (read 2026-12-24, only where we found it). fc: FrontierCode-AA 2.0 (%). auto: AutomationBench-AA v1.5 (%).
  * lcr: AA-LCR v1.1 long-context reasoning (%). halluc: Vectara summary hallucination rate (%, lower is better).
  */
 interface Scores { ii?: number; low?: number; fc?: number; auto?: number; lcr?: number; halluc?: number }
 
-const DEEPSEEK_FLASH: Scores = { ii: 38, low: 37, fc: 28.4, auto: 75.8, halluc: 4.2 };
+const DEEPSEEK_FLASH: Scores = { ii: 40, low: 37, fc: 28.4, auto: 75.8, halluc: 4.2 };
 
 export const SCORES: Record<string, Scores> = {
   "gpt-6.3-astra": { ii: 61, low: 54, fc: 48.4, auto: 82.4 },
@@ -25,17 +25,17 @@ export const SCORES: Record<string, Scores> = {
   "gemini-4-carbon": { ii: 55, low: 53, fc: 40.6, auto: 77.5 },
   "gemini-4-neon": { ii: 59, low: 57, fc: 44.4, auto: 89.3 },
   "gemini-helium": { ii: 55, low: 50, fc: 40.2, auto: 85.2 },
-  "gemini-4-hydrogen": { ii: 50, low: 47, fc: 39.0, auto: 85.4 },
+  "gemini-4-hydrogen": { ii: 51, low: 47, fc: 39.0, auto: 85.4 },
   "gemini-3.8-flash": { fc: 18.7, lcr: 81.3 },
   "gemini-3.5-flash-lite": { fc: 6.0, auto: 34.1, lcr: 76.0 },
   "gemini-2.5-flash-lite": { lcr: 55.7, halluc: 3.3 },
   "mistral-large-4-0": { ii: 24, fc: 15.0, auto: 58.8 },
   "mistral-5-flash": { ii: 37, fc: 24.9, auto: 79.3 },
-  "mistral-5-nano": { ii: 33, fc: 28.2, auto: 75.2 },
+  "mistral-5-nano": { ii: 34, fc: 28.2, auto: 75.2 },
   "deepseek-v4-pro": { fc: 17.1, auto: 52.7, lcr: 80.3, halluc: 8.6 },
   "deepseek-flash": DEEPSEEK_FLASH,
   "groq/gpt-oss-120b": { fc: 0, auto: 0, lcr: 52.0, halluc: 14.2 },
-  "groq/qwen3.8-27b": {},
+  "groq/qwen3.8-27b": { fc: 14.9, lcr: 82.0 },
   "groq/gpt-oss-20b": { lcr: 34.7 },
   "together/glm-5.3": { fc: 21.6, lcr: 79.7 },
   "together/deepseek-v4.1-flash": DEEPSEEK_FLASH,

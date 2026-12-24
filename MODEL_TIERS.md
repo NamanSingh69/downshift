@@ -1,6 +1,6 @@
 # Model tiers
 
-Each model gets a tier per task: 1 frontier, 2 strong, 3 basic, 4 not suitable. The rules are code (`src/engine/tiers.ts`), so the same score always gives the same tier. All scores were read on 2026-12-22.
+Each model gets a tier per task: 1 frontier, 2 strong, 3 basic, 4 not suitable. The rules are code (`src/engine/tiers.ts`), so the same score always gives the same tier. All scores were read on 2026-12-22, the Intelligence Index again on 2026-12-24.
 
 "Must stay frontier" accepts tier 1. "Good enough is fine" accepts 1 and 2. "Cheapest that works" accepts 1 to 3. One exception: with "good enough", routing may send 30% of requests, the easy ones, to a tier 3 model if that is at least 5% cheaper. The page names the model and its group. Preview and legacy models can be chosen as your current model but are never recommended.
 
@@ -8,7 +8,7 @@ Each model gets a tier per task: 1 frontier, 2 strong, 3 basic, 4 not suitable. 
 
 | Short name | What it measures | Source |
 |---|---|---|
-| Intelligence Index | General ability, v5.1 | https://artificialanalysis.ai/leaderboards/models |
+| Intelligence Index | General ability, v5.1.1 | https://artificialanalysis.ai/leaderboards/models |
 | FrontierCode-AA 2.0 | Coding | model pages, `https://artificialanalysis.ai/models/<model>` |
 | AutomationBench-AA v1.5 | Multi-step tool use | same model pages |
 | AA-LCR v1.1 | Reasoning over long documents | same model pages |
@@ -44,27 +44,29 @@ For summarisation and document questions, a model is never placed above its chat
 | Gemini 4 Carbon | 55 | 53 | 40.6 | 77.5 | - | - |
 | Gemini 4 Neon | 59 | 57 | 44.4 | 89.3 | - | - |
 | Gemini Helium | 55 | 50 | 40.2 | 85.2 | - | - |
-| Gemini 4 Hydrogen | 50 | 47 | 39.0 | 85.4 | - | - |
+| Gemini 4 Hydrogen | 51 | 47 | 39.0 | 85.4 | - | - |
 | Gemini 3.8 Flash | - | - | 18.7 | - | 81.3 | - |
 | Gemini 3.5 Flash-Lite | - | - | 6.0 | 34.1 | 76.0 | - |
 | Gemini 2.5 Flash-Lite | - | - | - | - | 55.7 | 3.3 |
 | Mistral Large 4 | 24 | - | 15.0 | 58.8 | - | - |
 | Mistral 5 Flash | 37 | - | 24.9 | 79.3 | - | - |
-| Mistral 5 Nano | 33 | - | 28.2 | 75.2 | - | - |
+| Mistral 5 Nano | 34 | - | 28.2 | 75.2 | - | - |
 | DeepSeek V4 Pro | - | - | 17.1 | 52.7 | 80.3 | 8.6 |
-| DeepSeek V4.1 Flash | 38 | 37 | 28.4 | 75.8 | - | 4.2 |
+| DeepSeek V4.1 Flash | 40 | 37 | 28.4 | 75.8 | - | 4.2 |
 | GPT-OSS 120B | - | - | 0.0 | 0.0 | 52.0 | 14.2 |
+| Qwen 3.8 27B | - | - | 14.9 | - | 82.0 | - |
 | GPT-OSS 20B | - | - | - | - | 34.7 | - |
 | GLM-5.3 | - | - | 21.6 | - | 79.7 | - |
 | Qwen 3.5 9B | - | - | - | - | 70.0 | - |
 
-GPT-4o mini and Qwen 3.8 27B have none of these scores.
+GPT-4o mini has none of these scores.
 
 ## Where we used judgement
 
 - **The cut-offs.** The scores are public; where to draw the lines is our call. A score just under a line is not much worse than one just above it.
 - **No Intelligence Index score.** GPT-5.4, Gemini 3.8 Flash, DeepSeek V4 Pro and GLM-5.3 are placed in tier 2 for chat. Gemini 3.8 Flash scores 1,497 and DeepSeek V4 Pro 1,459 on Text Arena (https://arena.ai/leaderboard/chat/text), and all four score 78% or more on the older Terminal-Bench 2.1 (Artificial Analysis model pages). The other unscored models are tier 3.
 - **No agentic score.** GPT-5.4, Gemini 3.8 Flash and GLM-5.3 are tier 2 on the same Terminal-Bench 2.1 evidence. Any other model without a score is tier 4, because we will not suggest an untested model for work that acts on its own.
+- **No coding score.** GPT-5.4 is tier 2 on the same evidence. GPT-4o mini, Gemini 2.5 Flash-Lite, GPT-OSS 20B and Qwen 3.5 9B are tier 4, because we will not suggest an untested model for code.
 - **Classification.** We found no current public benchmark for it, so we use general ability. Every model counts as strong or better, but tier 1 still needs a frontier score.
 
 ## What these scores do not tell you
