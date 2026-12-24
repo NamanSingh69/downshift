@@ -40,7 +40,11 @@ Claude Code, running Opus 5.6, wrote most of the code, the tests and the first d
 
 They were not trusted with three things. Prices were checked again by a script against the official pages, because a model can remember an old price with full confidence. The money calculation contains no AI at all. Customer evidence comes from linked public accounts, labelled as such, not from live interviews.
 
-One time the tool was wrong: it treated prompt caching as a saving to offer OpenAI users. OpenAI already caches repeated input by default. The default example therefore showed a bill of about $400 a month where the real one is about $240, and then sold people something they already had. All tests passed, because they had the same wrong assumption. The reviewer found it by comparing the app with the provider's documentation. Caching is now part of today's bill for the five providers that do it by themselves.
+One time the tool was wrong, and then the correction was wrong too. The first version showed the default example (GPT-6.2 Sol) at $400 a month and offered prompt caching as a saving. The reviewer read that OpenAI caches by default, and called this the biggest mistake in the app. The bill was "fixed" to $240, and an earlier version of this page told that as a success.
+
+It was the wrong way round. Two days later a second, separate AI review checked every price and rule again and read the rest of the same guide. On GPT-6 the default cache covers everything up to the newest message. A fixed system prompt followed by a new question does not match, unless the request sets a breakpoint after the fixed part. So $400 was right for that example, and $240 is what it costs after making that change. The app had hidden a saving of about $160 a month that costs no quality.
+
+No test caught it either time, because each test repeated what its author believed about OpenAI. The lesson is to read the whole page before calling something a bug, and to settle a question about a provider with one real request. We have not made that request yet, so the page says "by default, not a guarantee". It takes two calls with the same start and a different end, and a look at `cached_tokens` in the second answer.
 
 ## 5. Self-rating
 

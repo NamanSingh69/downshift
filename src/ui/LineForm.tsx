@@ -92,8 +92,8 @@ export function LineForm({ line, index, canRemove, onChange, onRemove }: Props) 
       </div>
       <div className="checks">
         {model.cache?.automatic
-          ? <span className="hint">{model.provider} caches repeated input by itself. We count that in today's bill.</span>
-          : <label><input type="checkbox" checked={line.alreadyCaching} onChange={(e) => set({ alreadyCaching: e.target.checked })} /> I already use prompt caching</label>}
+          ? <span className="hint">{model.name} caches repeated input by itself. We count that in today's bill.</span>
+          : <label><input type="checkbox" checked={line.alreadyCaching} onChange={(e) => set({ alreadyCaching: e.target.checked })} /> I already use prompt caching{model.provider === "OpenAI" && ", with a breakpoint after the repeated part"}</label>}
         <label><input type="checkbox" checked={line.alreadyBatching} onChange={(e) => set({ alreadyBatching: e.target.checked })} /> I already use batch pricing</label>
         {canRemove && <button type="button" className="quiet" onClick={onRemove}>Remove workload {index + 1}</button>}
       </div>

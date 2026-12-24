@@ -1,6 +1,6 @@
 # Tests
 
-67 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+68 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -9,7 +9,8 @@
 The cost engine: prices, each saving, no double counting, what may be recommended, and the price data itself.
 
 - current cost: multiplies tokens by the published price
-- current cost: already counts caching for providers that switch it on by themselves, so it is not sold as a saving
+- current cost: counts caching in today's bill where the provider does it without being asked
+- current cost: does not assume that GPT-6 reuses a fixed start in front of a changing end, because by default it does not
 - current cost: counts caching and batching the user already has, so they are not sold back as savings
 - caching: does nothing when the repeated prefix is under the provider's minimum
 - caching: never makes the bill higher, even when traffic is too thin to keep the cache warm

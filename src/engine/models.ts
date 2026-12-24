@@ -17,9 +17,10 @@ const MIN_UNKNOWN = 1024;
 const half = { discount: 0.5, stacksWithCache: true };
 const halfNoStack = { discount: 0.5, stacksWithCache: false };
 
+/** GPT-6. By default the whole prompt up to the newest message is cached, so a fixed start with a changing end does not match. Hence not automatic. */
 const openai = (id: string, name: string, size: Model["size"], input: number, output: number, read: number, write: number): Model => ({
   id, name, provider: "OpenAI", size, status: "current", input, output,
-  cache: { read, write, minTokens: 1024, ttlMinutes: 30, automatic: true }, batch: half, source: OPENAI, checked,
+  cache: { read, write, minTokens: 1024, ttlMinutes: 30, automatic: false }, batch: half, source: OPENAI, checked,
 });
 const claude = (id: string, name: string, size: Model["size"], input: number, output: number, read: number, write: number): Model => ({
   id, name, provider: "Anthropic", size, status: "current", input, output,

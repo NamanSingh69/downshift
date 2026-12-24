@@ -15,12 +15,22 @@ describe("current cost", () => {
     // 40,000 x (3,000 x $2 + 400 x $10) / 1M = $400
     expect(analyseLine(line({ prefixShare: 0 })).currentCost).toBeCloseTo(400, 6);
   });
-  it("already counts caching for providers that switch it on by themselves, so it is not sold as a saving", () => {
-    const own = analyseLine(line({ prefixShare: 0.7, quality: "frontier" }));
-    expect(own.currentCost).toBeCloseTo(analyseLine(line({ prefixShare: 0.7, quality: "frontier", alreadyCaching: true })).currentCost, 9);
-    expect(own.currentCost).toBeLessThan(260);
+  it("counts caching in today's bill where the provider does it without being asked", () => {
+    for (const modelId of ["gpt-5.4", "gemini-4-carbon"]) {
+      const own = line({ modelId, inputTokens: 10_000, prefixShare: 0.7, quality: "frontier" });
+      expect(analyseLine(own).currentCost).toBeCloseTo(analyseLine({ ...own, alreadyCaching: true }).currentCost, 9);
+      expect(analyseLine(own).currentCost).toBeLessThan(analyseLine({ ...own, prefixShare: 0 }).currentCost);
+    }
     const optIn = line({ modelId: "claude-opus-5-6", prefixShare: 0.7, quality: "frontier" });
     expect(analyseLine(optIn).currentCost).toBeGreaterThan(analyseLine({ ...optIn, alreadyCaching: true }).currentCost);
+  });
+  it("does not assume that GPT-6 reuses a fixed start in front of a changing end, because by default it does not", () => {
+    const own = line({ prefixShare: 0.7, quality: "frontier" });
+    const r = analyseLine(own);
+    expect(r.currentCost).toBeCloseTo(400, 6);
+    // 40,000 x (2,100 x $0.10 + 900 x $2 + 400 x $10) / 1M = $240.40 once a breakpoint is set
+    expect(analyseLine({ ...own, alreadyCaching: true }).currentCost).toBeCloseTo(240.4, 1);
+    expect(r.savings.caching).toBeCloseTo(159.6, 1);
   });
   it("counts caching and batching the user already has, so they are not sold back as savings", () => {
     const r = analyseLine(line({ modelId: "claude-opus-5-6", quality: "frontier", batchShare: 0.5, alreadyCaching: true, alreadyBatching: true }));

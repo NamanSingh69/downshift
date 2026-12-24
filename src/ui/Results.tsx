@@ -86,7 +86,8 @@ export function Results({ report, voice = "you", children }: { report: Report; v
           <li>List prices in US dollars, checked on {getModel(report.lines[0]?.line.modelId ?? "gpt-6-luna").checked}. Taxes and private discounts are left out.</li>
           <li>Requests arrive evenly through the month. If yours are rare, caching helps less, and we count that.</li>
           <li>Token counts stay the same after a switch.</li>
-          <li>OpenAI, Google, DeepSeek, Groq and Together cache repeated input by themselves, so today's bill already has that discount. It only works if the repeated part is at the start of your prompt.</li>
+          <li>Google, DeepSeek, Groq, Together, GPT-5.4 and GPT-4o mini cache repeated input by themselves, so today's bill already has that discount. It only works if the repeated part is at the start of your prompt.</li>
+          <li>GPT-6 is priced without caching unless you say you use it. By default OpenAI caches everything up to the newest message, so a fixed start with a changing end is usually paid in full. That is the default, not a guarantee: long chats reuse their earlier turns, and each cache write costs 1.25 times the input price, so your real bill can be lower or higher.</li>
           <li>Quality groups come from public benchmarks where a model has a score. Where it has none, we place it ourselves and the table says so. Classification has no good public benchmark, so we use general ability and set the bar lower below frontier.</li>
           <li>Benchmark scores were mostly measured at each model's highest effort setting.</li>
           <li>Routing assumes {Math.round(ROUTED_SHARE * 100)}% of requests are easy enough for a model one level down. We never do that for work that must stay frontier.</li>

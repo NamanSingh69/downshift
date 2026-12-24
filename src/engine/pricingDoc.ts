@@ -2,8 +2,9 @@ import { MODELS } from "./models";
 
 const RULES: Record<string, string[]> = {
   OpenAI: [
-    "Caching is on by default, so the current bill already includes it (same page).",
-    "Cache lifetime 30 minutes, minimum 1,024 tokens, write price 1.25x input: https://developers.openai.com/api/docs/guides/prompt-caching.md (checked 2026-12-22). The minimum for GPT-5.4 and GPT-4o mini is not published as one number, so we assume 1,024.",
+    "Caching guide: https://developers.openai.com/api/docs/guides/prompt-caching.md (checked 2026-12-24).",
+    "GPT-6: lifetime 30 minutes, minimum 1,024 tokens, write price 1.25x input. By default a fixed start with a changing end does not match an earlier request; it needs a breakpoint after the fixed part (section \"A shared prefix is not always a cached prefix\"). So the current bill has no caching unless the visitor says so. The same guide also says implicit mode \"can reuse the prefix ending at the initial developer messages\", so this is the default, not a guarantee.",
+    "GPT-5.4 and GPT-4o mini: caching happens by itself at fixed intervals and writes cost nothing extra, so the current bill already includes it. Their minimum is not published as one number, so we assume 1,024.",
   ],
   Anthropic: [
     "Minimum cacheable prompt 512 tokens (4,096 for Haiku 4.5), 5-minute lifetime: https://platform.claude.com/docs/en/build-with-claude/prompt-caching (checked 2026-12-22).",
