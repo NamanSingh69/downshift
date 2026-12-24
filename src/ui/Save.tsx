@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { COMMITMENT_DISCOUNT, commitmentOffer } from "../engine/cost";
+import { COMMITMENT_DISCOUNT, commitmentOffer, missesQuality } from "../engine/cost";
 import type { Report } from "../engine/types";
 import { SPEND_BANDS, leadResponse, reportCreated, type LeadRequest } from "../shared/api";
 import type { DraftLine } from "../shared/schema";
@@ -67,7 +67,7 @@ export function Save({ report, lines }: { report: Report; lines: DraftLine[] }) 
     });
   };
 
-  const post = link && `https://x.com/intent/post?${new URLSearchParams({ text: isLean(report) ? "Our LLM setup turned out to be lean already. Check yours:" : `Our LLM bill could drop by ${usd(report.annualSavings)} a year. Check yours:`, url: link })}`;
+  const post = link && `https://x.com/intent/post?${new URLSearchParams({ text: isLean(report) ? "Our LLM setup turned out to be lean already. Check yours:" : missesQuality(report) ? "We checked what our LLM setup costs. Check yours:" : `Our LLM bill could drop by ${usd(report.annualSavings)} a year. Check yours:`, url: link })}`;
 
   return (
     <>

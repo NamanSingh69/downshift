@@ -60,13 +60,13 @@ function palette(): Uint8Array {
 }
 
 /** Builds the PNG by copying ready-made glyphs, because the free Workers plan allows about 10 ms of CPU per request. */
-export async function previewImage(annualSavings: number | null): Promise<Uint8Array<ArrayBuffer>> {
+export async function previewImage(annualSavings: number | "lean" | "weak"): Promise<Uint8Array<ArrayBuffer>> {
   const data = await loadSprites();
   const canvas = new Uint8Array(ROW * HEIGHT);
   place(canvas, data, ["logo"], 35, 48);
-  if (annualSavings === null) {
+  if (typeof annualSavings === "string") {
     place(canvas, data, ["leanTop"], 35, 180);
-    place(canvas, data, ["leanBottom"], 35, 310);
+    place(canvas, data, [`${annualSavings}Bottom`], 35, 310);
   } else {
     // The digits have empty space above them that would cover the line, so they go first.
     place(canvas, data, [...compactUsd(annualSavings)], 32, 195);

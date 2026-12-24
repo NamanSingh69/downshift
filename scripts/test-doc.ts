@@ -7,6 +7,7 @@ const ABOUT: Record<string, string> = {
   "docs.test.ts": "PRICING_SOURCES.md matches the prices in the code.",
   "intake.test.ts": "Turning a sentence into workloads: checking the AI answer, marking guesses, limits, and the way back to the form.",
   "reports.test.ts": "Saved reports, public pages, the preview picture, sign-ups, email, limits and privacy.",
+  "ui.test.ts": "What the page says for a given report.",
   "storage.test.ts": "The form survives a reload and copes with broken or blocked browser storage.",
 };
 interface Run { testResults: { name: string; assertionResults: { ancestorTitles: string[]; title: string }[] }[] }

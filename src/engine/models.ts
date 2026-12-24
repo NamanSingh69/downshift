@@ -40,7 +40,8 @@ export const MODELS: readonly Model[] = [
   { id: "gpt-5.4", name: "GPT-5.4", provider: "OpenAI", size: "mid", status: "legacy", input: 2.5, output: 15,
     cache: { read: 0.25, write: 2.5, minTokens: MIN_UNKNOWN, ttlMinutes: TTL_UNKNOWN, automatic: true }, batch: half, source: OPENAI, checked },
   { id: "gpt-4o-mini", name: "GPT-4o mini", provider: "OpenAI", size: "small", status: "legacy", input: 0.15, output: 0.6,
-    cache: { read: 0.075, write: 0.15, minTokens: MIN_UNKNOWN, ttlMinutes: TTL_UNKNOWN, automatic: true }, batch: halfNoStack, source: OPENAI, checked },
+    cache: { read: 0.075, write: 0.15, minTokens: MIN_UNKNOWN, ttlMinutes: TTL_UNKNOWN, automatic: true }, batch: halfNoStack, source: OPENAI, checked,
+    note: "OpenAI shuts this model down on 14 January 2027 and names GPT-6 Luna as the replacement." },
 
   claude("claude-fable-5-2", "Claude Fable 5.2", "flagship", 8, 40, 0.2, 10),
   claude("claude-opus-5-6", "Claude Opus 5.6", "flagship", 4, 20, 0.2, 5),

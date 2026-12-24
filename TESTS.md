@@ -1,6 +1,6 @@
 # Tests
 
-68 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+71 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -77,6 +77,7 @@ Saved reports, public pages, the preview picture, sign-ups, email, limits and pr
 - reports: answers 404 for unknown reports
 - reports: rejects an invalid workload
 - link preview: puts the saving in the page title and points to its own image
+- link preview: promises no saving in the title when the model is below the quality that was asked for
 - link preview: sends a link with a slash at the end to the report
 - link preview: draws a valid 1200 by 630 PNG that differs with the figure
 - link preview: keeps huge figures short enough for the picture
@@ -96,6 +97,13 @@ The form survives a reload and copes with broken or blocked browser storage.
 - saved form: keeps the other workloads when one name is empty
 - saved form: starts with the example when the browser blocks site data
 - saved form: rejects shares above 100% and token counts outside the priced range
+
+## tests/ui.test.ts
+
+What the page says for a given report.
+
+- results page: leads with the quality problem, not with a saving, when the model we keep is too weak
+- results page: warns that GPT-4o mini is about to be shut down
 
 ## Checked by hand or by script, not in this suite
 

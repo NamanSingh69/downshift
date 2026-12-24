@@ -28,6 +28,8 @@ USD per 1M tokens. Every price in the engine is listed here. This file is genera
 > GPT-6: lifetime 30 minutes, minimum 1,024 tokens, write price 1.25x input. By default a fixed start with a changing end does not match an earlier request; it needs a breakpoint after the fixed part (section "A shared prefix is not always a cached prefix"). So the current bill has no caching unless the visitor says so. The same guide also says implicit mode "can reuse the prefix ending at the initial developer messages", so this is the default, not a guarantee.
 >
 > GPT-5.4 and GPT-4o mini: caching happens by itself at fixed intervals and writes cost nothing extra, so the current bill already includes it. Their minimum is not published as one number, so we assume 1,024.
+>
+> GPT-4o mini is shut down on 2027-01-14: https://developers.openai.com/api/docs/deprecations (checked 2026-12-24).
 
 ## Anthropic
 

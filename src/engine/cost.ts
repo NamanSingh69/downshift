@@ -139,6 +139,10 @@ function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record
   return `${text[0]?.toUpperCase()}${text.slice(1)}.`;
 }
 
+/** True when a kept model is below the chosen quality because every better one costs more. A saving is not the news there. */
+export const missesQuality = (report: Report): boolean =>
+  report.lines.some((r) => tierFor(r.recommendedModelId, r.line.task).tier > TIER_LIMIT[r.line.quality]);
+
 /** Monthly USD saved by the commitment, or null where we do not offer it. */
 export interface CommitmentOffer { instead: number | null; extra: number | null }
 

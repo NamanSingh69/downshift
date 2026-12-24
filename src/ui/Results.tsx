@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { getModel } from "../engine/models";
-import { COMMITMENT_DISCOUNT, COMMITMENT_MIN_USD, ROUTED_SHARE, STEADY_FROM } from "../engine/cost";
+import { COMMITMENT_DISCOUNT, COMMITMENT_MIN_USD, ROUTED_SHARE, STEADY_FROM, missesQuality } from "../engine/cost";
 import { tierFor } from "../engine/tiers";
 import { LEVERS, type LineResult, type Report } from "../engine/types";
 import { EFFICIENT_BELOW, isLean } from "../shared/thresholds";
@@ -64,13 +64,15 @@ function LineCard({ r, sub: Sub }: { r: LineResult; sub: Sub }) {
 export function Results({ report, voice = "you", children }: { report: Report; voice?: "you" | "they"; children?: ReactNode }) {
   const small = report.monthlySavings < EFFICIENT_BELOW;
   const lean = isLean(report);
+  const weak = missesQuality(report);
   const mine = voice === "you";
   const Heading = mine ? "h2" : "h1";
   const sub = mine ? "h3" : "h2";
   return (
     <>
-      <Heading className="figure">{lean ? (mine ? "Your setup is already lean" : "This LLM setup is already lean") : small ? "There is little money to save here" : `${mine ? "You" : "They"} could save ${usd(report.annualSavings)} a year`}</Heading>
-      {small && <p>We found {usd(report.monthlySavings)} a month. {lean ? "That is probably not worth an engineer's afternoon, so we suggest changing nothing." : "It is a large part of a small bill, so switch only if that is quick to do."}</p>}
+      <Heading className="figure">{weak ? `${report.lines.length > 1 ? "Not every model meets" : mine ? "Your model does not meet" : "This model does not meet"} the quality ${mine ? "you" : "they"} chose` : lean ? (mine ? "Your setup is already lean" : "This LLM setup is already lean") : small ? "There is little money to save here" : `${mine ? "You" : "They"} could save ${usd(report.annualSavings)} a year`}</Heading>
+      {weak && <p>The saving below only makes the present model cheaper. It does not make it good enough. The text below names one that is, and its price.</p>}
+      {small && !weak && <p>We found {usd(report.monthlySavings)} a month. {lean ? "That is probably not worth an engineer's afternoon, so we suggest changing nothing." : "It is a large part of a small bill, so switch only if that is quick to do."}</p>}
       <dl className="headline">
         <div><dt>{mine ? "You pay now" : "Now"}</dt><dd>{usd(report.currentMonthly)}<small>a month</small></dd></div>
         <div><dt>{mine ? "You could pay" : "Could be"}</dt><dd className="good">{usd(report.optimisedMonthly)}<small>a month</small></dd></div>

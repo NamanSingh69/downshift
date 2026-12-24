@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { ZodType } from "zod";
-import { analyse } from "../src/engine/cost";
+import { analyse, missesQuality } from "../src/engine/cost";
 import type { Report } from "../src/engine/types";
 import { intakeRequest, leadRequest, reportRequest } from "../src/shared/api";
 import { isLean } from "../src/shared/thresholds";
@@ -120,7 +120,7 @@ app.post("/api/leads", async (c) => {
 app.get(`/og/:file{${ID}\\.png}`, async (c) => {
   const report = await loadReport(c, c.req.param("file").slice(0, 12));
   if (!report) return c.notFound();
-  return c.body(await previewImage(isLean(report) ? null : report.annualSavings), 200, { "content-type": "image/png", "cache-control": "public, max-age=31536000, immutable" });
+  return c.body(await previewImage(isLean(report) ? "lean" : missesQuality(report) ? "weak" : report.annualSavings), 200, { "content-type": "image/png", "cache-control": "public, max-age=31536000, immutable" });
 });
 
 app.get("/r/:id/", (c) => c.redirect(`/r/${encodeURIComponent(c.req.param("id"))}`, 301));
@@ -131,7 +131,7 @@ app.get("/r/:id", async (c) => {
   const report = new RegExp(`^${ID}$`).test(id) ? await loadReport(c, id) : null;
   if (!report) return c.html(page, 404);
   // Only numbers go into the page, so there is nothing to escape.
-  const title = isLean(report) ? "This LLM setup is already lean" : `This LLM bill could drop by ${compactUsd(report.annualSavings)} a year`;
+  const title = isLean(report) ? "This LLM setup is already lean" : missesQuality(report) ? "This LLM setup misses its quality goal" : `This LLM bill could drop by ${compactUsd(report.annualSavings)} a year`;
   const description = `Now ${compactUsd(report.currentMonthly)} a month, could be ${compactUsd(report.optimisedMonthly)}. See which changes get there, then check your own bill.`;
   const tags = [
     `<title>${title}</title>`,

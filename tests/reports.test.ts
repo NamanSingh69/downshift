@@ -64,6 +64,13 @@ describe("link preview", () => {
     expect(html.match(/<title>/g)).toHaveLength(1);
     expect(html.match(/name="description"/g)).toHaveLength(1);
   });
+  it("promises no saving in the title when the model is below the quality that was asked for", async () => {
+    const env = testEnv();
+    const id = await create(env, big().map((l) => ({ ...l, modelId: "claude-haiku-5-5", quality: "frontier" as const })));
+    const html = await (await app.request(`https://x.test/r/${id}`, {}, env)).text();
+    expect(html).toMatch(/<title>This LLM setup misses its quality goal<\/title>/);
+    expect(html).not.toMatch(/could drop by/);
+  });
   it("sends a link with a slash at the end to the report", async () => {
     const env = testEnv();
     const id = await create(env);

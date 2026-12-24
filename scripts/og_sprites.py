@@ -28,6 +28,7 @@ sprites |= {
     "saveBottom": draw("a year, at the quality it needs", PLAIN, 48, 0),
     "leanTop": draw("This LLM setup", BOLD, 110, 0),
     "leanBottom": draw("is already lean", BOLD, 110, 8),
+    "weakBottom": draw("misses its quality goal", BOLD, 90, 0),
     "footer": draw("Check yours. Free, no login.", PLAIN, 40, 0),
 }
 index, blob = {}, b""
