@@ -36,11 +36,13 @@ A report has its own link, with the saving in the preview picture. The natural n
 
 Meterline's gateway sees which prompts really succeed on cheaper models. It can publish an anonymous monthly table: "of the requests customers moved from model A to model B, this share kept their quality score". No calculator, blogger or single provider can publish that. Every row links to the calculator with that switch filled in.
 
-## Good week-1 numbers
+## Good numbers after day 8
 
-- 400 visitors, 100 finished reports (25%)
-- 15 reports with savings above $1,000 a month
-- 10 reports opened by a second person through a shared link
-- 12 emails left, 2 calls asked for
+The first two rows of the table above, with the rates from [METRICS.md](METRICS.md) and [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md):
+
+- 220 visitors, 55 finished reports (25%)
+- 8 reports with savings above $1,000 a month, or with the commitment offer
+- 5 reports opened by a second person through a shared link
+- 6 emails left, 1 call asked for
 
 If visitors come but fewer than 10% finish a report, the form is the problem and I fix that before looking for more traffic.

@@ -73,7 +73,7 @@ Worst case at paid prices: 300 x (about 3,500 input tokens x $0.30 + 2,048 outpu
 - Sign-ups: 5 an hour per visitor. Email: 3 a day per address and 90 a day in total, so the form cannot flood someone's inbox. The email contains nothing the sender typed.
 - Counters store a salted hash of the IP address with a salt that changes daily. They are deleted after two days.
 - Public pages read only the `reports` table. Email and company are in `leads`. Workload names are dropped before saving, because people type client names there.
-- If a limit is reached or email fails, the visitor is told so. We never say "sent" when it was not.
+- If a limit is reached or email fails, the visitor is told so. We never say "sent" to a person when it was not. The one exception is meant for bots: whoever fills the hidden field is told "sent", and nothing is stored.
 
 ## The preview picture
 

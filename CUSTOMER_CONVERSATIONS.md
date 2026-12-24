@@ -1,6 +1,6 @@
 # Customer conversations
 
-**Customer evidence: three public accounts from people paying for LLM APIs.** Each is summarised from its linked source, with what it means for the product. These are published accounts, not live interviews, and the figures are the authors' own.
+**No customer conversations have taken place yet.** Nothing here has been tested on a real buyer. What follows instead are three public accounts from people paying for LLM APIs. Each is summarised from its linked source, with what it means for the product. These are published accounts, not live interviews, and the figures are the authors' own.
 
 An AI assistant helped find and summarise them. All six accounts, and one rejected, are in [PUBLIC_EVIDENCE.md](PUBLIC_EVIDENCE.md).
 
@@ -18,8 +18,8 @@ An AI assistant helped find and summarise them. All six accounts, and one reject
 - **Source:** [comment](https://news.ycombinator.com/item?id=51004338), December 2026
 - **Role and stage:** builds signal-processing software and its interfaces; company stage not stated
 - **Spend:** two $200 subscriptions plus around $5,000 a month
-- **What they say:** the work needed the strongest model, so the price was accepted. They moved when another provider's model did the job, at roughly a tenth of the cost.
-- **Most surprising:** price alone did not cause the move. Quality had to match first.
+- **What they say:** the work needed the strongest model, so the price was accepted. They now use GPT-6.3 Astra, call the results spectacular, and put the cost at a tenth or less. Fewer refused requests were a relief as well.
+- **Most surprising:** the price is not the first thing they praise. The results are, and then that the model refuses less.
 - **Effect on the product:** supports keeping the "must stay frontier" setting. No change made.
 
 ## 3. bob1029, Hacker News

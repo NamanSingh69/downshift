@@ -4,7 +4,7 @@
 
 **Headline (10 words):** Is your LLM bill bigger than it needs to be?
 
-**Subheadline (22 words):** Tell us what you run. We price it on current models from seven providers and show what to change first.
+**Subheadline (20 words):** Tell us what you run. We price it on current models from seven providers and show what to change first.
 
 ## Primary button
 

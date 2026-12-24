@@ -1,6 +1,6 @@
 # Downshift
 
-Downshift tells engineers what their LLM API bill should be. Describe what you run in a sentence or fill in a short form, and it prices the work on 29 models from seven providers and shows which change to make first. It is a free lead tool for Meterline, a fictional company that sells committed API capacity.
+Downshift tells engineers what their LLM API bill should be. Describe what you run in a sentence or fill in a short form, and it prices the work on 29 models from seven providers (22 of them can be recommended, the rest are previews or older models people still use) and shows which change to make first. It is a free lead tool for Meterline, a fictional company that sells committed API capacity.
 
 **Live site:** https://downshift.namsingh419.workers.dev ([a shared report](https://downshift.namsingh419.workers.dev/r/6Zp7nT9SKkXw))
 **Speed:** PageSpeed Insights on 22 December 2026, phone: performance 100, accessibility 100, best practices 100
@@ -8,12 +8,12 @@ Downshift tells engineers what their LLM API bill should be. Describe what you r
 
 | | |
 |---|---|
-| ![The form, filled in from one sentence](docs/screens/form.png) | ![Results with the saving split by cause](docs/screens/results-light.png) |
+| ![The form with the built-in example, and the box for a sentence](docs/screens/form.png) | ![Results with the saving split by cause](docs/screens/results-light.png) |
 | ![A shared report on a phone](docs/screens/shared-phone.png) | ![The preview picture of a shared link](docs/screens/preview.png) |
 
 ## Quick start
 
-You need Node 22.
+You need Node 22.19 or newer.
 
 ```bash
 npm install
@@ -41,7 +41,7 @@ npm run build && npx wrangler deploy
 
 ## Decisions
 
-1. **The language model only fills in the form. It never touches a price.** One call turns a sentence into fields; ordinary code calculates everything. The cost is that the text box cannot answer questions. The gain is that the same input always gives the same bill, and a wrong guess is visible before any number appears.
+1. **The language model only fills in the form. It never touches a price.** One call turns a sentence into fields; ordinary code calculates everything. The cost is that the text box cannot answer questions. The gain is that the same input always gives the same bill, and guessed values are marked before any number appears. The marks are not complete: the two "I already use" boxes never get one, so check those yourself.
 2. **Four separate levers on one running total, not one blended "savings score".** Each lever is priced on what the last one left, so the parts add up and nothing is sold twice. The cost is that the order matters, so caching looks small after a big model change. The order and the reasons are in [ARCHITECTURE.md](ARCHITECTURE.md).
 3. **Meterline's 20% discount is kept out of the headline.** Adding it would make every result look better. But this page only works if engineers trust it, and a hidden sales discount is the fastest way to lose them.
 4. **Quality comes from public benchmarks with fixed cut-offs, not from the seller's opinion.** The cost is false precision near a cut-off, and some models have no score. [MODEL_TIERS.md](MODEL_TIERS.md) lists every score and every place where we used our own judgement.

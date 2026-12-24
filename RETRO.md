@@ -22,7 +22,7 @@ On a real example the box then read "take another $2.13 a month off". The number
 
 What changed the decision was asking who a commitment is really for. It is not for someone who can switch to a small model. It is for a team that has to stay on its current model, because of quality, contracts or the cost of testing again. For them the same example saves $320 a month.
 
-So the box now leads with that figure and says who it applies to. The small number is still shown, because hiding it would make the offer look better than it is for everyone else. The total at the top did not change, and the savings still add up without overlap.
+So the box now leads with that figure and says who it applies to. The small number is still shown next to it where what is left is large enough to commit to. Where it is not, the page says not to commit, which is more honest than any number. The total at the top did not change, and the savings still add up without overlap.
 
 ## 3. How the intake prompt evolved
 
