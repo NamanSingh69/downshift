@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { COMMITMENT_DISCOUNT, commitmentOffer } from "../engine/cost";
 import type { Report } from "../engine/types";
 import { SPEND_BANDS, leadResponse, reportCreated, type LeadRequest } from "../shared/api";
 import type { DraftLine } from "../shared/schema";
@@ -12,6 +13,7 @@ export function Save({ report, lines }: { report: Report; lines: DraftLine[] }) 
   const id = useId();
   const small = report.monthlySavings < EFFICIENT_BELOW;
   const large = report.monthlySavings >= MEETING_FROM;
+  const offer = commitmentOffer(report);
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [wantsCall, setWantsCall] = useState(false);
@@ -69,10 +71,11 @@ export function Save({ report, lines }: { report: Report; lines: DraftLine[] }) 
 
   return (
     <>
-      {large && (
+      {large && offer.instead !== null && (
         <aside className="card meterline">
-          <h3>Can't switch models? Save {usd(report.commitmentInstead)} a month anyway</h3>
-          <p>Meterline sells committed API capacity at a flat 20% below list price, for the models you already run. If you do make the changes above, the same 20% takes another {usd(report.commitmentExtra)} a month off. Neither figure is in the numbers at the top.</p>
+          <h3>Can't switch models? Save {usd(offer.instead)} a month anyway</h3>
+          <p>Meterline sells committed API capacity at a flat 20% below list price, for the models you already run. {offer.extra !== null ? <>If you do make the changes above, the same 20% takes another {usd(offer.extra)} a month off.</> : <>If you do make the changes above, do not commit: what is left of the bill is too small or too uneven.</>} None of this is in the numbers at the top.</p>
+          <p>It pays off only while you use more than {Math.round((1 - COMMITMENT_DISCOUNT) * 100)}% of what you commit to. Below that, list price is cheaper.</p>
           <a className="button" href={`#${id}-save`} onClick={() => setWantsCall(true)}>Talk to Meterline</a>
         </aside>
       )}

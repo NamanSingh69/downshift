@@ -17,7 +17,7 @@ This is a thin-margin business, so acquisition cost has to be compared with gros
 
 ## The conflict in this tool
 
-The better our advice, the smaller the bill Meterline can sell on. A team that moves from a frontier model to a small one can save 97% and leave almost nothing to commit. So the valuable lead is not the biggest saving. It is the team that **must stay on a frontier model at high volume**. That is why the offer on the results page starts with what a commitment saves people who cannot switch.
+The better our advice, the smaller the bill Meterline can sell on. A team that moves from a frontier model to a small one can save 97% and leave almost nothing to commit. So the valuable lead is not the biggest saving. It is the team that **must stay on a frontier model at high volume**. That is why the offer on the results page starts with what a commitment saves people who cannot switch. Bills under $2,000 a month, or mostly from rare or postponable work, do not see the offer: those buyers could lose money on it.
 
 ## Funnel
 

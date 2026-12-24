@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { getModel } from "../engine/models";
-import { ROUTED_SHARE } from "../engine/cost";
+import { COMMITMENT_DISCOUNT, COMMITMENT_MIN_USD, ROUTED_SHARE, STEADY_FROM } from "../engine/cost";
 import { tierFor } from "../engine/tiers";
 import { LEVERS, type LineResult, type Report } from "../engine/types";
 import { EFFICIENT_BELOW, isLean } from "../shared/thresholds";
@@ -90,6 +90,7 @@ export function Results({ report, voice = "you", children }: { report: Report; v
           <li>Quality groups come from public benchmarks where a model has a score. Where it has none, we place it ourselves and the table says so. Classification has no good public benchmark, so we use general ability and set the bar lower below frontier.</li>
           <li>Benchmark scores were mostly measured at each model's highest effort setting.</li>
           <li>Routing assumes {Math.round(ROUTED_SHARE * 100)}% of requests are easy enough for a model one level down. We never do that for work that must stay frontier.</li>
+          <li>A commitment costs more than list price if you use less than {Math.round((1 - COMMITMENT_DISCOUNT) * 100)}% of it. So we offer Meterline's discount only on a bill of {usd(COMMITMENT_MIN_USD)} a month or more, with at least {Math.round((1 - COMMITMENT_DISCOUNT) * 100)}% of it from steady work. Steady means requests that cannot wait, in a workload with {STEADY_FROM.toLocaleString("en-US")} or more a month. We do not ask how your use changes from month to month, so if it goes up and down a lot, do not commit.</li>
         </ul>
       </details>
     </>

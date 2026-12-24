@@ -29,7 +29,7 @@ An AI assistant helped find and summarise them. All six accounts, and one reject
 - **Spend:** usually under $50 a month, about $400 in a rare month
 - **What they say:** prepaid tokens suit uneven use, and being blocked by a limit would cost more than the tokens.
 - **Most surprising:** they value never being blocked above a lower price.
-- **Effect on the product:** a commitment discount is wrong for this person. Downshift should not push one at a small, uneven bill. Not checked in the app yet.
+- **Effect on the product:** a commitment discount is wrong for this person. Since 24 December 2026 Downshift offers none on a bill that is small, or that mostly comes from rare requests or work that can wait. The rule is in [ARCHITECTURE.md](ARCHITECTURE.md). It cannot see month-to-month swings, because the form does not ask for them.
 
 ## What I would ask next, in a live conversation
 

@@ -1,6 +1,6 @@
 # Tests
 
-61 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+67 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -26,6 +26,12 @@ The cost engine: prices, each saving, no double counting, what may be recommende
 - recommendations: invents no savings for a setup that is already efficient
 - recommendations: calls a setup lean only when the saving is small in money and in share
 - recommendations: keeps the 20% commitment out of the headline
+- commitment offer: offers 20% off a large, steady bill
+- commitment offer: offers nothing on a small bill
+- commitment offer: offers nothing when more than a fifth of the bill is work that can wait
+- commitment offer: offers nothing when a large bill comes from a few heavy requests
+- commitment offer: weighs workloads by their cost, so a small uneven one does not block a large steady one
+- commitment offer: offers nothing on what is left when our own advice makes the bill small
 - price data: covers six providers, each with an https source and a check date
 
 ## tests/docs.test.ts

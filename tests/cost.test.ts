@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyse, analyseLine, cacheHitRate, monthlyCost } from "../src/engine/cost";
+import { COMMITMENT_MIN_USD, STEADY_FROM, analyse, analyseLine, cacheHitRate, commitmentOffer, monthlyCost } from "../src/engine/cost";
 import { MODELS, getModel } from "../src/engine/models";
 import { tierFor } from "../src/engine/tiers";
 import { EFFICIENT_BELOW, isLean } from "../src/shared/thresholds";
@@ -142,6 +142,44 @@ describe("recommendations", () => {
     expect(r.monthlySavings).toBeCloseTo(r.currentMonthly - r.optimisedMonthly, 9);
     expect(r.commitmentExtra).toBeCloseTo(r.optimisedMonthly * 0.2, 9);
     expect(r.commitmentInstead).toBeCloseTo(r.currentMonthly * 0.2, 9);
+  });
+});
+
+describe("commitment offer", () => {
+  // No model to switch to and no discount left, so the bill is the same before and after our advice.
+  const steady = line({ modelId: "claude-opus-5-6", quality: "frontier", requestsPerMonth: 1_000_000, prefixShare: 0, alreadyCaching: true });
+  const offer = (...lines: WorkloadLine[]) => commitmentOffer(analyse(lines));
+
+  it("offers 20% off a large, steady bill", () => {
+    const r = analyse([steady]);
+    expect(commitmentOffer(r).instead).toBeCloseTo(r.currentMonthly * 0.2, 6);
+  });
+  it("offers nothing on a small bill", () => {
+    const perRequest = analyse([steady]).currentMonthly / steady.requestsPerMonth;
+    const atLimit = Math.ceil(COMMITMENT_MIN_USD / perRequest);
+    expect(offer({ ...steady, requestsPerMonth: atLimit + 1 }).instead).not.toBeNull();
+    expect(offer({ ...steady, requestsPerMonth: atLimit - 1 })).toEqual({ instead: null, extra: null });
+  });
+  it("offers nothing when more than a fifth of the bill is work that can wait", () => {
+    expect(offer({ ...steady, batchShare: 0.19 }).instead).not.toBeNull();
+    expect(offer({ ...steady, batchShare: 0.21 })).toEqual({ instead: null, extra: null });
+  });
+  it("offers nothing when a large bill comes from a few heavy requests", () => {
+    const heavy = { ...steady, inputTokens: 100_000, outputTokens: 50_000 };
+    const rare = analyse([{ ...heavy, requestsPerMonth: STEADY_FROM - 1 }]);
+    expect(rare.currentMonthly).toBeGreaterThan(COMMITMENT_MIN_USD);
+    expect(commitmentOffer(rare)).toEqual({ instead: null, extra: null });
+    expect(offer({ ...heavy, requestsPerMonth: STEADY_FROM }).instead).not.toBeNull();
+  });
+  it("weighs workloads by their cost, so a small uneven one does not block a large steady one", () => {
+    expect(offer(steady, { ...steady, id: "b", requestsPerMonth: 1_000, batchShare: 1 }).instead).not.toBeNull();
+    expect(offer(steady, { ...steady, id: "b", batchShare: 1 }).instead).toBeNull();
+  });
+  it("offers nothing on what is left when our own advice makes the bill small", () => {
+    const r = analyse([line({ modelId: "claude-opus-5-6", quality: "cheapest", requestsPerMonth: 300_000 })]);
+    expect(r.optimisedMonthly).toBeLessThan(COMMITMENT_MIN_USD);
+    expect(commitmentOffer(r).instead).not.toBeNull();
+    expect(commitmentOffer(r).extra).toBeNull();
   });
 });
 
