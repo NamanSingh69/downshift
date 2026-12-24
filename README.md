@@ -21,6 +21,8 @@ npm run dev     # http://localhost:8787, with a local database
 npm run ci      # lint, type-check, tests, build
 ```
 
+`python scripts/screens.py <address>` takes the pictures above again. It needs Playwright for Python and saves one report on that site.
+
 Everything works without keys except reading a sentence and sending email. For those, create a file `.dev.vars` (it is ignored by git):
 
 | Variable | Needed for | Without it |

@@ -30,7 +30,7 @@ describe("results page", () => {
   });
   it("shows the score at default effort next to the one we rank by", () => {
     const html = page({ modelId: "claude-opus-5-6" });
-    expect(html).toMatch(/only at its highest effort setting \(Intelligence Index 34, but 22 at the default\)/);
+    expect(html).toMatch(/only at its highest effort setting \(at the default its Intelligence Index is 22\)/);
     // Said once. The hint is for models that stay in their group
     expect(html.match(/highest effort setting/g)).toHaveLength(2); // the second one is in the list of assumptions
     expect(page({ modelId: "claude-opus-5-6", quality: "frontier", prefixShare: 0 })).toMatch(/Gemini Helium: We rank it by its Intelligence Index .*: 55, against 50 at the default/);
