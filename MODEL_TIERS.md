@@ -2,7 +2,7 @@
 
 Each model gets a tier per task: 1 frontier, 2 strong, 3 basic, 4 not suitable. The rules are code (`src/engine/tiers.ts`), so the same score always gives the same tier. All scores were read on 2026-12-22.
 
-"Must stay frontier" accepts tier 1. "Good enough is fine" accepts 1 and 2. "Cheapest that works" accepts 1 to 3. Preview and legacy models can be chosen as your current model but are never recommended.
+"Must stay frontier" accepts tier 1. "Good enough is fine" accepts 1 and 2. "Cheapest that works" accepts 1 to 3. One exception: with "good enough", routing may send 30% of requests, the easy ones, to a tier 3 model if that is at least 5% cheaper. The page names the model and its group. Preview and legacy models can be chosen as your current model but are never recommended.
 
 ## Sources
 

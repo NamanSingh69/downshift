@@ -94,7 +94,7 @@ describe("recommendations", () => {
   it("does not keep a model when the table beside it shows a clearly cheaper one", () => {
     const r = analyseLine(line({ modelId: "gpt-4o-mini", requestsPerMonth: 100_000, inputTokens: 9_000, prefixShare: 0.9, batchShare: 1, alreadyCaching: true }));
     expect(r.options.length).toBeGreaterThan(0);
-    for (const modelId of ["gpt-4o-mini", "claude-opus-5-6", "gemini-4-flash"].filter((id) => MODELS.some((m) => m.id === id)))
+    for (const modelId of ["gpt-4o-mini", "claude-opus-5-6", "gemini-3.8-flash"])
       for (const task of TASKS) for (const quality of QUALITIES) for (const batchShare of [0, 0.5, 1]) for (const prefixShare of [0, 0.5, 0.95])
         for (const inputTokens of [500, 5_000, 50_000]) for (const requestsPerMonth of [2_000, 200_000]) {
           const x = analyseLine(line({ modelId, task, quality, batchShare, prefixShare, inputTokens, requestsPerMonth }));
@@ -104,21 +104,35 @@ describe("recommendations", () => {
           expect(LEVERS.reduce((s, k) => s + x.savings[k], 0)).toBeCloseTo(x.currentCost - x.optimisedCost, 6);
         }
   });
-  it("never recommends a model below the tier the user asked for, or a preview model", () => {
+  it("never moves work to a model below the tier the user asked for, or to a preview model", () => {
     const limit = { frontier: 1, "good-enough": 2, cheapest: 3 } as const;
     for (const m of MODELS) for (const task of TASKS) for (const quality of QUALITIES) {
       const r = analyseLine(line({ modelId: m.id, task, quality }));
+      for (const o of r.options) expect(tierFor(o.modelId, task).tier).toBeLessThanOrEqual(limit[quality]);
       if (r.recommendedModelId === m.id) continue;
       expect(tierFor(r.recommendedModelId, task).tier).toBeLessThanOrEqual(limit[quality]);
       expect(getModel(r.recommendedModelId).status).toBe("current");
     }
   });
-  it("sends no request below frontier when the user says it must stay frontier", () => {
+  it("moves no request below frontier when the user says it must stay frontier", () => {
     for (const m of MODELS) for (const task of TASKS) {
       const r = analyseLine(line({ modelId: m.id, task, quality: "frontier" }));
-      if (r.routedModelId) expect(tierFor(r.routedModelId, task).tier).toBe(1);
-      for (const o of r.options) expect(tierFor(o.modelId, "chat").tier === 1 || task === "code" || task === "agentic").toBe(true);
+      expect(r.routedModelId).toBeNull();
+      if (r.recommendedModelId !== m.id) expect(tierFor(r.recommendedModelId, task).tier).toBe(1);
     }
+  });
+  it("routes easy requests only for good enough, at most one level down, and says which level", () => {
+    let routed = 0;
+    for (const m of MODELS) for (const task of TASKS) for (const quality of QUALITIES) for (const inputTokens of [500, 3_000]) for (const outputTokens of [50, 2_000]) {
+      const r = analyseLine(line({ modelId: m.id, task, quality, inputTokens, outputTokens }));
+      if (!r.routedModelId) continue;
+      routed++;
+      expect(quality).toBe("good-enough");
+      expect(tierFor(r.routedModelId, task).tier).toBeLessThanOrEqual(3);
+      expect(getModel(r.routedModelId).status).toBe("current");
+      if (tierFor(r.routedModelId, task).tier === 3) expect(r.reason).toMatch(/30% of requests can go to .* in the basic group/);
+    }
+    expect(routed).toBeGreaterThan(0);
   });
   it("says so when the current model is below the chosen quality, and names one that meets it", () => {
     const r = analyseLine(line({ modelId: "gpt-4o-mini", task: "agentic", quality: "frontier" }));
@@ -194,8 +208,8 @@ describe("commitment offer", () => {
 });
 
 describe("price data", () => {
-  it("covers six providers, each with an https source and a check date", () => {
-    expect(new Set(MODELS.map((m) => m.provider)).size).toBeGreaterThanOrEqual(6);
+  it("covers seven providers, each with an https source and a check date", () => {
+    expect(new Set(MODELS.map((m) => m.provider)).size).toBe(7);
     for (const m of MODELS) {
       expect(m.source).toMatch(/^https:\/\//);
       expect(m.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);

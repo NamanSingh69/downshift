@@ -126,7 +126,7 @@ function explain(line: WorkloadLine, current: Model, plan: Plan, savings: Record
   if (plan.main.id !== current.id) {
     parts.push(`${plan.main.name} is in the ${TIER_NAME[tierFor(plan.main.id, line.task).tier]} group for this task and costs less${needsDiscounts ? " once the changes below are on" : ""}`);
   }
-  if (plan.easy) parts.push(`${Math.round(ROUTED_SHARE * 100)}% of requests can go to ${plan.easy.name}`);
+  if (plan.easy) parts.push(`${Math.round(ROUTED_SHARE * 100)}% of requests can go to ${plan.easy.name}, in the ${TIER_NAME[tierFor(plan.easy.id, line.task).tier]} group`);
   const notable = Math.max(MIN_SWITCH_USD, start * 0.01);
   if (savings.caching >= notable) parts.push("the repeated part of your prompt can be cached");
   if (savings.batch >= notable) parts.push("work that can wait can use batch pricing");

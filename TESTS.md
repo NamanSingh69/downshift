@@ -1,6 +1,6 @@
 # Tests
 
-73 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+74 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -19,8 +19,9 @@ The cost engine: prices, each saving, no double counting, what may be recommende
 - no double counting: makes the levers add up to exactly the total saving, for every model, task and quality
 - no double counting: values caching on the replacement model, not on the model it just replaced
 - recommendations: does not keep a model when the table beside it shows a clearly cheaper one
-- recommendations: never recommends a model below the tier the user asked for, or a preview model
-- recommendations: sends no request below frontier when the user says it must stay frontier
+- recommendations: never moves work to a model below the tier the user asked for, or to a preview model
+- recommendations: moves no request below frontier when the user says it must stay frontier
+- recommendations: routes easy requests only for good enough, at most one level down, and says which level
 - recommendations: says so when the current model is below the chosen quality, and names one that meets it
 - recommendations: never lets a document score lift a model above its general ability
 - recommendations: needs frontier general ability, not one good benchmark, for frontier document work
@@ -33,7 +34,7 @@ The cost engine: prices, each saving, no double counting, what may be recommende
 - commitment offer: offers nothing when a large bill comes from a few heavy requests
 - commitment offer: weighs workloads by their cost, so a small uneven one does not block a large steady one
 - commitment offer: offers nothing on what is left when our own advice makes the bill small
-- price data: covers six providers, each with an https source and a check date
+- price data: covers seven providers, each with an https source and a check date
 
 ## tests/docs.test.ts
 
