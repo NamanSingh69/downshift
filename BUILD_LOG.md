@@ -41,3 +41,17 @@ Another AI review of that work found more, fixed from 22:56 on. If the present m
 **Stuck on:** The form does not ask how use changes from month to month. The rule judges that from the request volume and the share that can wait, so someone with large swings can still see the offer. The page tells them not to commit. The $2,000 and 4,380 limits are our own choices, not measured.
 
 **Tomorrow:** Go through the live site as a first-time buyer, on a phone and on a computer, and fix the worst problem.
+
+## Day 4 — 2026-12-25
+
+**Hours worked:** 0.2. One Claude Code session, about 18:40 to 18:50.
+
+**Shipped today:** Claude Code went through the live site as a first-time buyer, at 390 px and 1440 px wide, from the form to the shared report, and fixed the worst problem. The results said "You pay now $6,450" and "You could save $76,097 a year" after a two-sentence description, although 13 of the 16 values that can be a guess were our guesses, one of them a model the buyer had never named. The untouched example was presented as the visitor's own bill in the same way. Now a note directly under the headline counts and names the guessed values, or says that this is our example. The shared report says it too, and the form marks the example until a value is changed. Five new tests, 104 in total. No price or rule changed.
+
+**Checked:** After the release the whole path was walked again on the live site at both widths, with the real text box. In the first seconds after the release one visit still got the old page without its styles. Shortly afterwards eight requests in a row and a second walk got the new version.
+
+**Learned:** The guesses were marked in the form, but the headline is what people read, copy and share. A warning has to stand next to the number it is about.
+
+**Stuck on:** These smaller problems are written down, not fixed. On a phone the "Trade-off" column of the table is cut off and nothing says that it scrolls. The page says a shared report shows volumes, but a reader cannot see them there. The suggested post on X and the preview picture of a shared link do not mention guesses or the example. The example note goes away after the first changed value, although the other values are still ours. The button that undoes the filled-in form is red, like a warning. This was a walk by an AI, not a test with a real buyer.
+
+**Tomorrow:** Check every price against its official page, then read all documents once for wrong or old statements.
