@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { getModel } from "../engine/models";
 import { COMMITMENT_DISCOUNT, COMMITMENT_MIN_USD, ROUTED_SHARE, STEADY_FROM, missesQuality } from "../engine/cost";
 import { effortNote, tierFor } from "../engine/tiers";
-import { LEVERS, type LineResult, type Report } from "../engine/types";
+import { LEVERS, type LineResult, type Report, type WorkloadLine } from "../engine/types";
 import { notTheirOwn } from "../shared/basis";
 import { EFFICIENT_BELOW, isLean, qualityFirst } from "../shared/thresholds";
 import { FIELD_LABEL, LEVER_LABEL, TIER_LABEL, percent, usd } from "./labels";
@@ -45,7 +45,14 @@ function Basis({ report, mine }: { report: Report; mine: boolean }) {
   );
 }
 
-function LineCard({ r, sub: Sub, old }: { r: LineResult; sub: Sub; old: boolean }) {
+/** The volumes behind the numbers. The visitor has them in the form; a reader of a shared report has only this. */
+function Volumes({ line }: { line: WorkloadLine }) {
+  const n = (x: number): string => x.toLocaleString("en-US");
+  const waits = line.batchShare > 0 && ` and ${percent(line.batchShare, 1)} of the requests can wait`;
+  return <p className="hint">{n(line.requestsPerMonth)} requests a month, each with {n(line.inputTokens)} tokens in and {n(line.outputTokens)} out. {percent(line.prefixShare, 1)} of the input repeats{waits}.</p>;
+}
+
+function LineCard({ r, sub: Sub, old, mine: own }: { r: LineResult; sub: Sub; old: boolean; mine: boolean }) {
   const now = getModel(r.line.modelId);
   const next = getModel(r.recommendedModelId);
   const mine = tierFor(now.id, r.line.task);
@@ -53,6 +60,7 @@ function LineCard({ r, sub: Sub, old }: { r: LineResult; sub: Sub; old: boolean 
   return (
     <article className="card">
       <Sub className="sub">{r.line.label}</Sub>
+      {!own && <Volumes line={r.line} />}
       <p className="change">
         <span>{now.name} <b>{usd(r.currentCost)}</b></span><span aria-hidden="true">→</span><span className="sr">changes to</span>
         <span>{next.name}{r.routedModelId && <> plus {getModel(r.routedModelId).name} for {Math.round(ROUTED_SHARE * 100)}%</>} <b>{usd(r.optimisedCost)}</b></span>
@@ -61,6 +69,7 @@ function LineCard({ r, sub: Sub, old }: { r: LineResult; sub: Sub; old: boolean 
       {!old && [...new Set([now, next, ...(r.routedModelId ? [getModel(r.routedModelId)] : [])])].filter((m) => m.note).map((m) => <p key={m.id} className="hint">{m.name}: {m.note}</p>)}
       {effort && <p className="hint">{next.name}: {effort}</p>}
       <p className="hint">Models that meet your quality choice, with caching and batch used.{!old && " First the cheapest, or a better one within 5% of its price. Then the next cheapest."}</p>
+      {!old && <p className="hint swipe">Swipe the table sideways to see the trade-offs.</p>}
       <div className="scroll" tabIndex={0} role="region" aria-label={`Best options for ${r.line.label}`}>
         <table>
           <thead><tr><th scope="col">Model</th><th scope="col">Per month</th><th scope="col">Quality</th>{!old && <th scope="col">Trade-off</th>}</tr></thead>
@@ -105,7 +114,7 @@ export function Results({ report, voice = "you", old = false, children }: { repo
       </dl>
       {!lean && <p>Test before you switch: run about 50 of {mine ? "your" : "the"} real prompts through the new model and compare the answers. Models that think before answering bill that as output, so check the token counts too.</p>}
       <LeverChart report={report} sub={sub} />
-      {report.lines.map((r) => <LineCard key={r.line.id} r={r} sub={sub} old={old} />)}
+      {report.lines.map((r) => <LineCard key={r.line.id} r={r} sub={sub} old={old} mine={mine} />)}
       {children}
       {old ? <p className="hint">This report was made with earlier rules, so today's list of assumptions is not shown: it may not fit these numbers.</p> : <details>
         <summary>What these numbers assume</summary>

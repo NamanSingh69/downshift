@@ -36,7 +36,7 @@ export function Intake({ onLines, onUndo }: { onLines: (lines: DraftLine[]) => v
         {!text && <button type="button" onClick={() => { setText(EXAMPLE); box.current?.focus(); }}>Use an example</button>}
       </div>
       <p role="status" className={message ? (message.good ? "note" : "error") : "sr"}>{message?.text}</p>
-      {message?.good && onUndo && <button type="button" className="quiet" onClick={() => { setMessage(null); onUndo(); }}>Undo and bring back what was in the form</button>}
+      {message?.good && onUndo && <button type="button" className="quiet undo" onClick={() => { setMessage(null); onUndo(); }}>Undo and bring back what was in the form</button>}
     </form>
   );
 }

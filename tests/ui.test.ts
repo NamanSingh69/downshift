@@ -6,6 +6,7 @@ import type { WorkloadLine } from "../src/engine/types";
 import { exampleLines } from "../src/shared/storage";
 import type { DraftLine } from "../src/shared/schema";
 import { LineForm } from "../src/ui/LineForm";
+import { postText } from "../src/ui/post";
 import { Results } from "../src/ui/Results";
 import { Save } from "../src/ui/Save";
 import { SharedPage } from "../src/ui/SharedReport";
@@ -96,6 +97,24 @@ describe("shared report", () => {
       expect(html).not.toMatch(today);
       expect(html).toMatch(/made with earlier rules/);
     }
+  });
+});
+
+describe("shared numbers", () => {
+  const draft = (over: Partial<DraftLine>): DraftLine => ({ ...(exampleLines()[0] as DraftLine), ...over });
+  const own = draft({ requestsPerMonth: 60_000, batchShare: 0.25 });
+  it("lets a reader of a shared report see the volumes behind it, as the page promises", () => {
+    const they = renderToStaticMarkup(createElement(Results, { report: analyse([own]), voice: "they" }));
+    expect(they).toMatch(/60,000 requests a month, each with 3,000 tokens in and 400 out\. 70% of the input repeats and 25% of the requests can wait\./);
+    expect(renderToStaticMarkup(createElement(Results, { report: analyse([own]) }))).not.toMatch(/60,000 requests a month/);
+  });
+  it("does not let a post on X present a guess or our example as a real bill", () => {
+    expect(postText(analyse([own]))).toMatch(/^Our LLM bill could drop by \$[\d,]+ a year\. Check yours:$/);
+    expect(postText(analyse([draft({ requestsPerMonth: 60_000, inferred: ["modelId"] })]))).toMatch(/^By a rough estimate, our LLM bill could drop by \$[\d,]+ a year\. Check yours:$/);
+    expect(postText(analyse([draft({})]))).toBe("This shows what an LLM setup costs on other models. Check yours:");
+  });
+  it("tells phone users that the options table goes on to the right", () => {
+    expect(page({})).toMatch(/<p class="hint swipe">Swipe the table sideways to see the trade-offs\.<\/p>/);
   });
 });
 

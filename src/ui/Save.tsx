@@ -3,9 +3,10 @@ import { COMMITMENT_DISCOUNT, commitmentOffer } from "../engine/cost";
 import type { Report } from "../engine/types";
 import { SPEND_BANDS, leadResponse, reportCreated, type LeadRequest } from "../shared/api";
 import type { DraftLine } from "../shared/schema";
-import { EFFICIENT_BELOW, isLean, qualityFirst } from "../shared/thresholds";
+import { EFFICIENT_BELOW } from "../shared/thresholds";
 import { call } from "./api";
 import { usd } from "./labels";
+import { postText } from "./post";
 
 type Kind = LeadRequest["kind"];
 
@@ -67,7 +68,7 @@ export function Save({ report, lines }: { report: Report; lines: DraftLine[] }) 
     });
   };
 
-  const post = link && `https://x.com/intent/post?${new URLSearchParams({ text: isLean(report) ? "Our LLM setup turned out to be lean already. Check yours:" : qualityFirst(report) ? "We checked what our LLM setup costs. Check yours:" : `Our LLM bill could drop by ${usd(report.annualSavings)} a year. Check yours:`, url: link })}`;
+  const post = link && `https://x.com/intent/post?${new URLSearchParams({ text: postText(report), url: link })}`;
 
   return (
     <>

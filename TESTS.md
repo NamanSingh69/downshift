@@ -1,6 +1,6 @@
 # Tests
 
-104 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+110 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -59,6 +59,8 @@ The cost engine: prices, each saving, no double counting, what may be recommende
 PRICING_SOURCES.md matches the prices in the code.
 
 - PRICING_SOURCES.md matches the prices the engine uses
+- the price document states the rules as the providers published them on 26 December 2026
+- the DeepSeek note on the page names the same peak hours as the price document
 
 ## tests/intake.test.ts
 
@@ -99,6 +101,7 @@ Saved reports, public pages, the preview picture, sign-ups, email, limits and pr
 - reports: rejects an invalid workload
 - link preview: puts the saving in the page title and points to its own image
 - link preview: promises no saving in the title when the model is below the quality that was asked for
+- link preview: says in the title when the numbers are guesses or our example
 - link preview: sends a link with a slash at the end to the report
 - link preview: draws a valid 1200 by 630 PNG that differs with the figure
 - link preview: keeps huge figures short enough for the picture
@@ -135,6 +138,9 @@ What the page says for a given report.
 - numbers that are not the visitor's own: marks the example in the form until a value is changed
 - shared report: shows its date and that prices and rules may have changed
 - shared report: shows no assumptions, model notes or scores that an older report was not made with
+- shared numbers: lets a reader of a shared report see the volumes behind it, as the page promises
+- shared numbers: does not let a post on X present a guess or our example as a real bill
+- shared numbers: tells phone users that the options table goes on to the right
 - save and offer: shows the discount and the call to a team that must stay on its model and has nothing else to save
 - save and offer: shows neither on a small bill with nothing to save
 

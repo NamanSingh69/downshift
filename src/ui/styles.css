@@ -43,6 +43,7 @@ select { font: inherit; padding: 9px 8px; }
 button { font: inherit; font-weight: 600; min-block-size: 48px; padding: 0 20px; border-radius: 8px; border: 1px solid var(--edge); background: var(--panel); color: var(--ink); cursor: pointer; }
 button.primary { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 button.quiet { border-color: transparent; background: none; color: var(--bad); min-block-size: 44px; padding: 0 8px; margin-left: auto; }
+button.undo { color: var(--blue); }
 button:active { transform: translateY(1px); }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .results { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--rule); scroll-margin-top: 0; }
@@ -62,6 +63,9 @@ button:active { transform: translateY(1px); }
 .bar.caching { background: var(--caching); } .bar.batch { background: var(--batch); }
 .results > section { margin-bottom: 32px; }
 .change { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 17px; margin: 0 0 8px; }
+/* The table is at least 520px wide, so it only runs off the side on a phone. */
+.swipe { display: none; }
+@media (max-width: 600px) { .swipe { display: block; } }
 .scroll { overflow-x: auto; margin-top: 12px; }
 table { border-collapse: collapse; inline-size: 100%; min-inline-size: 520px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 10px 12px 10px 0; border-top: 1px solid var(--rule); vertical-align: top; font-weight: 400; }

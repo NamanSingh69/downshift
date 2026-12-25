@@ -86,6 +86,13 @@ describe("link preview", () => {
     expect(html).toMatch(/<title>This LLM setup misses its quality goal<\/title>/);
     expect(html).not.toMatch(/could drop by/);
   });
+  it("says in the title when the numbers are guesses or our example", async () => {
+    const env = testEnv();
+    const title = async (lines: WorkloadLine[]): Promise<string | undefined> => /<title>(.*?)<\/title>/.exec(await (await app.request(`https://x.test/r/${await create(env, lines)}`, {}, env)).text())?.[1];
+    expect(await title(big().map((l) => ({ ...l, inferred: ["modelId" as const] })))).toMatch(/^By a rough estimate, this LLM bill could drop by \$[\d,]+ a year$/);
+    expect(await title(exampleLines())).toBe("What an LLM setup costs on other models");
+    expect(await title(big())).toMatch(/^This LLM bill could drop by/);
+  });
   it("sends a link with a slash at the end to the report", async () => {
     const env = testEnv();
     const id = await create(env);

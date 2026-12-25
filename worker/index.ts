@@ -4,6 +4,7 @@ import type { ZodType } from "zod";
 import { analyse } from "../src/engine/cost";
 import type { Report, StoredReport } from "../src/engine/types";
 import { intakeRequest, leadRequest, reportRequest } from "../src/shared/api";
+import { notTheirOwn } from "../src/shared/basis";
 import { isLean, qualityFirst } from "../src/shared/thresholds";
 import * as cfg from "./config";
 import type { Env } from "./env";
@@ -131,7 +132,9 @@ app.get("/r/:id", async (c) => {
   const report = new RegExp(`^${ID}$`).test(id) ? await loadReport(c, id) : null;
   if (!report) return c.html(page, 404);
   // Only numbers go into the page, so there is nothing to escape.
-  const title = isLean(report) ? "This LLM setup is already lean" : qualityFirst(report) ? "This LLM setup misses its quality goal" : `This LLM bill could drop by ${compactUsd(report.annualSavings)} a year`;
+  const { examples, guesses } = notTheirOwn(report);
+  const title = examples.length > 0 ? "What an LLM setup costs on other models" : isLean(report) ? "This LLM setup is already lean" : qualityFirst(report) ? "This LLM setup misses its quality goal"
+    : `${guesses.length > 0 ? "By a rough estimate, this" : "This"} LLM bill could drop by ${compactUsd(report.annualSavings)} a year`;
   const description = `Now ${compactUsd(report.currentMonthly)} a month, could be ${compactUsd(report.optimisedMonthly)}. See which changes get there, then check your own bill.`;
   const tags = [
     `<title>${title}</title>`,
