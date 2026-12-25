@@ -1,6 +1,6 @@
 import type { Model } from "./types";
 
-const checked = "2026-12-22";
+const checked = "2026-12-26";
 const OPENAI = "https://developers.openai.com/api/docs/pricing";
 const ANTHROPIC = "https://platform.claude.com/docs/en/about-claude/pricing";
 const GOOGLE = "https://ai.google.dev/gemini-api/docs/pricing";
@@ -39,7 +39,7 @@ const deepseek = (id: string, name: string, size: Model["size"], input: number, 
   return {
     id, name, provider: "DeepSeek", size, status: "current", input: average(input), output: average(output),
     cache: { read: average(read), write: average(input), minTokens: MIN_UNKNOWN, ttlMinutes: 120, automatic: true }, batch: null, source: DEEPSEEK, checked,
-    note: `Average price for requests spread evenly over the week. Peak hours (01:00 to 04:00 and 06:00 to 10:00 UTC, Monday to Friday) cost $${input} / $${output} per million tokens, all other hours half.${note}`,
+    note: `Average price for requests spread evenly over the week. Peak hours (01:00 to 04:00 and 06:00 to 10:00 UTC, Monday to Friday except Chinese public holidays) cost $${input} / $${output} per million tokens, all other hours half.${note}`,
   };
 };
 
