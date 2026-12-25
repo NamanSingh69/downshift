@@ -1,6 +1,6 @@
 # Retro
 
-First version, 22 December 2026, after day 1. Claude Code drafted it from the commits, tests and review notes. Naman will revise it and add the self-rating after day 6.
+Claude Code drafted sections 1 to 4 from the commits, tests and review notes, on 22 December 2026, and corrected them on 24 December. Section 5 is Naman's own.
 
 ## 1. The hardest bug
 

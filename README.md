@@ -2,7 +2,7 @@
 
 Downshift tells engineers what their LLM API bill should be. Describe what you run in a sentence or fill in a short form, and it prices the work on 29 models from seven providers (22 of them can be recommended, the rest are previews or older models people still use) and shows which change to make first. It is a free lead tool for Meterline, a fictional company that sells committed API capacity.
 
-**Live site:** https://downshift.namsingh419.workers.dev ([a shared report](https://downshift.namsingh419.workers.dev/r/fVQgoGCEqPJp))
+**Live site:** https://downshift.namsingh419.workers.dev ([a shared report](https://downshift.namsingh419.workers.dev/r/r4r6scNIVZE2))
 **Speed:** PageSpeed Insights on 22 December 2026, phone: performance 100, accessibility 100, best practices 100
 **Demo video:** not recorded yet
 
