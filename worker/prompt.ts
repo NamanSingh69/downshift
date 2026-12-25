@@ -1,6 +1,6 @@
 import { MODELS } from "../src/engine/models";
-import { QUALITIES, TASKS } from "../src/engine/types";
-import { INFERABLE, MAX_LINES, MAX_REQUESTS, MAX_TOKENS } from "../src/shared/schema";
+import { INFERABLE, QUALITIES, TASKS } from "../src/engine/types";
+import { MAX_LINES, MAX_REQUESTS, MAX_TOKENS } from "../src/shared/schema";
 
 export const INTAKE_MODEL = "gemini-3.5-flash-lite";
 

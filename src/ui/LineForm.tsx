@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
 import { MODELS, getModel } from "../engine/models";
-import { QUALITIES, TASKS, type Quality, type Task, type WorkloadLine } from "../engine/types";
-import { MAX_REQUESTS, MAX_TOKENS, type DraftLine, type Inferable } from "../shared/schema";
+import { QUALITIES, TASKS, type Inferable, type Quality, type Task, type WorkloadLine } from "../engine/types";
+import { isExample } from "../shared/basis";
+import { MAX_REQUESTS, MAX_TOKENS, type DraftLine } from "../shared/schema";
 import { QUALITY_LABEL, TASK_LABEL } from "./labels";
 
 const PROVIDERS = [...new Set(MODELS.map((m) => m.provider))];
@@ -54,6 +55,7 @@ export function LineForm({ line, index, canRemove, onChange, onRemove }: Props) 
   return (
     <fieldset className="line">
       <legend>Workload {index + 1}</legend>
+      {isExample(line) && <p className="hint example">These are example numbers. Replace them with yours.</p>}
       <div className="grid">
         <div className="field">
           <label htmlFor={`${id}-n`}>What is it for?</label>

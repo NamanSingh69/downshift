@@ -1,8 +1,13 @@
-import type { Lever, Quality, Task, Tier } from "../engine/types";
+import type { Inferable, Lever, Quality, Task, Tier } from "../engine/types";
 
 export const TASK_LABEL: Record<Task, string> = {
   chat: "Chat", classification: "Classification or extraction", summarisation: "Summarisation",
   code: "Code generation", rag: "Questions over documents (RAG)", agentic: "Agentic, many steps",
+};
+/** Fields we may guess, as they read in a sentence. */
+export const FIELD_LABEL: Record<Inferable, string> = {
+  modelId: "model", requestsPerMonth: "requests per month", inputTokens: "input tokens", outputTokens: "output tokens",
+  task: "task", quality: "quality", prefixShare: "input that repeats", batchShare: "requests that can wait",
 };
 export const QUALITY_LABEL: Record<Quality, string> = {
   frontier: "Must stay frontier", "good-enough": "Good enough is fine", cheapest: "Cheapest that works",

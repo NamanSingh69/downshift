@@ -1,6 +1,6 @@
 # Tests
 
-99 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+104 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -93,6 +93,7 @@ Saved reports, public pages, the preview picture, sign-ups, email, limits and pr
 
 - reports: calculates on the server and returns the same numbers as the engine
 - reports: tells when a stored report was made and by which rules
+- reports: keeps which values were our guesses, so a shared report can say so
 - reports: shows no email, company or workload name anywhere in public
 - reports: answers 404 for unknown reports
 - reports: rejects an invalid workload
@@ -128,6 +129,10 @@ What the page says for a given report.
 - results page: names the benchmark it really ranks by
 - results page: does not call a price that starts in January what you pay now
 - results page: warns that GPT-4o mini is about to be shut down
+- numbers that are not the visitor's own: says beside the headline that the untouched example is not the visitor's bill
+- numbers that are not the visitor's own: counts and names our guesses beside the headline, for the visitor and in a shared report
+- numbers that are not the visitor's own: adds nothing when every value is the visitor's own
+- numbers that are not the visitor's own: marks the example in the form until a value is changed
 - shared report: shows its date and that prices and rules may have changed
 - shared report: shows no assumptions, model notes or scores that an older report was not made with
 - save and offer: shows the discount and the call to a team that must stay on its model and has nothing else to save

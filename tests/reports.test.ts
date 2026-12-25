@@ -33,6 +33,15 @@ describe("reports", () => {
     expect(Math.abs(Date.now() - got.createdAt)).toBeLessThan(60_000);
     expect(got.rules).toBe(RULES);
   });
+  it("keeps which values were our guesses, so a shared report can say so", async () => {
+    const env = testEnv();
+    const id = await create(env, big().map((l) => ({ ...l, inferred: ["modelId"] })));
+    const got = (await (await app.request(`/api/reports/${id}`, {}, env)).json()) as Report;
+    expect(got.lines[0]?.line.inferred).toEqual(["modelId"]);
+    for (const inferred of [["Acme Corp"], Array(9).fill("modelId")]) {
+      expect((await app.request("/api/reports", post({ lines: big().map((l) => ({ ...l, inferred })) }), env)).status).toBe(400);
+    }
+  });
   it("shows no email, company or workload name anywhere in public", async () => {
     const env = testEnv();
     const id = await create(env);

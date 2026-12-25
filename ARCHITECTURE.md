@@ -24,7 +24,7 @@ flowchart LR
 
 1. The visitor writes a sentence. The Worker checks its length and the limits, then asks Gemini for workload lines.
 2. Code checks the answer against a Zod schema. Anything invalid, late or missing becomes one message: fill in the form.
-3. The lines fill the form, with guessed values marked. No cost is shown until the visitor presses the button.
+3. The lines fill the form, with guessed values marked. No cost is shown until the visitor presses the button. The results then say beside the headline how many values are still our guesses, or that the numbers are our example. The shared page says the same, because a saved report keeps the names of the guessed fields.
 4. `src/engine/cost.ts` calculates in the browser. No request is needed, so results are instant and work offline.
 5. If the visitor saves or shares, the browser sends only the workload. The Worker validates it, **runs the same engine again** and stores its own result. A visitor cannot publish made-up savings.
 6. `/r/:id` serves the page with the saving in its preview tags. `/og/:id.png` draws the picture.

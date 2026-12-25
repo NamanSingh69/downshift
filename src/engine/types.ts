@@ -29,6 +29,10 @@ export interface Model {
   note?: string;
 }
 
+/** Fields the AI intake may have guessed. The form marks them until the user edits them. */
+export const INFERABLE = ["modelId", "requestsPerMonth", "inputTokens", "outputTokens", "task", "quality", "prefixShare", "batchShare"] as const;
+export type Inferable = (typeof INFERABLE)[number];
+
 export interface WorkloadLine {
   id: string;
   label: string;
@@ -44,6 +48,8 @@ export interface WorkloadLine {
   batchShare: number;
   alreadyCaching: boolean;
   alreadyBatching: boolean;
+  /** Fields we guessed and the visitor has not changed. It has no effect on any price. */
+  inferred?: Inferable[] | undefined;
 }
 
 export const LEVERS = ["downgrade", "routing", "caching", "batch"] as const;

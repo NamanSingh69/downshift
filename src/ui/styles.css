@@ -84,6 +84,8 @@ textarea::placeholder { color: var(--soft); opacity: 1; }
 .lead .actions { margin-top: 16px; }
 .step { font-size: 20px; letter-spacing: 0; margin: 32px 0 12px; }
 .note { border-left: 4px solid var(--good); padding-left: 12px; margin: 12px 0 0; }
+.basis { border-left: 4px solid var(--routing); padding-left: 12px; margin: 0 0 20px; max-width: 70ch; }
+.example { margin: 0 0 12px; }
 .guess { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 4px; font-size: 13px; font-weight: 500; line-height: 20px; border: 1px dashed var(--routing); color: var(--routing); }
 .button { display: inline-flex; align-items: center; min-block-size: 48px; padding: 0 20px; border-radius: 8px; border: 1px solid var(--edge); color: var(--ink); font-weight: 600; text-decoration: none; }
 .button.primary { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }

@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { RULES, analyse } from "../src/engine/cost";
 import type { WorkloadLine } from "../src/engine/types";
 import { exampleLines } from "../src/shared/storage";
+import type { DraftLine } from "../src/shared/schema";
+import { LineForm } from "../src/ui/LineForm";
 import { Results } from "../src/ui/Results";
 import { Save } from "../src/ui/Save";
 import { SharedPage } from "../src/ui/SharedReport";
@@ -47,6 +49,34 @@ describe("results page", () => {
   });
   it("warns that GPT-4o mini is about to be shut down", () => {
     expect(page(weak)).toMatch(/14 January 2027/);
+  });
+});
+
+describe("numbers that are not the visitor's own", () => {
+  const draft = (over: Partial<DraftLine>): DraftLine => ({ ...(exampleLines()[0] as DraftLine), ...over });
+  const results = (lines: DraftLine[], voice: "you" | "they" = "you"): string => renderToStaticMarkup(createElement(Results, { report: analyse(lines), voice }));
+  const own = draft({ id: "a", label: "Own", requestsPerMonth: 60_000 });
+  const guessed = draft({ id: "b", label: "Bot", requestsPerMonth: 300_000, inferred: ["modelId", "requestsPerMonth"] });
+
+  it("says beside the headline that the untouched example is not the visitor's bill", () => {
+    expect(results([draft({})])).toMatch(/<\/h2><p class="basis">This is our built-in example, not your bill/);
+    expect(results([draft({ id: "1", label: "Workload 1" })], "they")).toMatch(/<\/h1><p class="basis">This is our built-in example, not a real bill/);
+    expect(results([own, draft({ label: "New workload" })])).toMatch(/New workload still has our example numbers/);
+  });
+  it("counts and names our guesses beside the headline, for the visitor and in a shared report", () => {
+    const html = results([guessed, { ...guessed, id: "c" }]);
+    expect(html).toMatch(/<p class="basis">This is a rough estimate\. 4 of the values behind it are our guesses: model, requests per month\./);
+    expect(html).toMatch(/Correct the ones marked “our guess”/);
+    expect(results([guessed], "they")).toMatch(/2 of the values behind it are our guesses/);
+    expect(results([guessed], "they")).not.toMatch(/Correct the ones/);
+  });
+  it("adds nothing when every value is the visitor's own", () => {
+    expect(results([own, { ...own, id: "d", inferred: [] }])).not.toMatch(/class="basis"/);
+  });
+  it("marks the example in the form until a value is changed", () => {
+    const form = (line: DraftLine): string => renderToStaticMarkup(createElement(LineForm, { line, index: 0, canRemove: false, onChange: () => undefined, onRemove: () => undefined }));
+    expect(form(draft({}))).toMatch(/These are example numbers/);
+    expect(form(own)).not.toMatch(/These are example numbers/);
   });
 });
 

@@ -3,8 +3,9 @@ import { getModel } from "../engine/models";
 import { COMMITMENT_DISCOUNT, COMMITMENT_MIN_USD, ROUTED_SHARE, STEADY_FROM, missesQuality } from "../engine/cost";
 import { effortNote, tierFor } from "../engine/tiers";
 import { LEVERS, type LineResult, type Report } from "../engine/types";
+import { notTheirOwn } from "../shared/basis";
 import { EFFICIENT_BELOW, isLean, qualityFirst } from "../shared/thresholds";
-import { LEVER_LABEL, TIER_LABEL, percent, usd } from "./labels";
+import { FIELD_LABEL, LEVER_LABEL, TIER_LABEL, percent, usd } from "./labels";
 
 type Sub = "h2" | "h3";
 
@@ -26,6 +27,21 @@ function LeverChart({ report, sub: Sub }: { report: Report; sub: Sub }) {
       </dl>
       <p className="hint">Applied in this order. Each one is priced on what the step before it left, so the parts add up to the total.</p>
     </section>
+  );
+}
+
+/** Says beside the headline when the numbers under it are our example or our guesses, not the visitor's own bill. */
+function Basis({ report, mine }: { report: Report; mine: boolean }) {
+  const { examples, guesses } = notTheirOwn(report);
+  if (examples.length === report.lines.length) {
+    return <p className="basis">This is our built-in example, not {mine ? "your bill. Put your own numbers in the form above and this page updates." : "a real bill."}</p>;
+  }
+  const named = [...new Set(guesses)].map((f) => FIELD_LABEL[f]).join(", ");
+  return (
+    <>
+      {examples.length > 0 && <p className="basis">{examples.join(", ")} still {examples.length === 1 ? "has" : "have"} our example numbers, so the total is not {mine ? "your bill yet. Replace them in the form above." : "a real bill."}</p>}
+      {guesses.length > 0 && <p className="basis">This is a rough estimate. {guesses.length} of the values behind it {guesses.length === 1 ? "is our guess" : "are our guesses"}: {named}.{mine && " Correct the ones marked “our guess” in the form above and this page updates."}</p>}
+    </>
   );
 }
 
@@ -78,6 +94,7 @@ export function Results({ report, voice = "you", old = false, children }: { repo
   return (
     <>
       <Heading className="figure">{weak ? `${report.lines.length > 1 ? "Not every model meets" : mine ? "Your model does not meet" : "This model does not meet"} the quality ${mine ? "you" : "they"} chose` : upgrade ? (mine ? "You can get the quality you chose at no extra cost" : "This setup can reach the quality they chose at no extra cost") : lean ? (mine ? "Your setup is already lean" : "This LLM setup is already lean") : small ? "There is little money to save here" : `${mine ? "You" : "They"} could save ${usd(report.annualSavings)} a year`}</Heading>
+      <Basis report={report} mine={mine} />
       {weak && <p>Any saving below only makes the present model cheaper. It does not make it good enough.{!old && " The text below names one that is, and its price."}</p>}
       {upgrade && <p>{mine ? "Your" : "The"} present setup does not meet that quality. The change below fixes this and saves {usd(report.monthlySavings)} a month.</p>}
       {small && !weak && !upgrade && <p>We found {usd(report.monthlySavings)} a month. {lean ? "That is probably not worth an engineer's afternoon, so we suggest changing nothing." : "It is a large part of a small bill, so switch only if that is quick to do."}</p>}

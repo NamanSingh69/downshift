@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { INFERABLE, MAX_LINES, draftSchema, lineSchema, type DraftLine, type Inferable } from "../src/shared/schema";
+import { INFERABLE, type Inferable } from "../src/engine/types";
+import { MAX_LINES, draftSchema, lineSchema, type DraftLine } from "../src/shared/schema";
 import { INTAKE_TIMEOUT_MS } from "./config";
 import { INTAKE_MODEL, RESPONSE_SCHEMA, SYSTEM_PROMPT } from "./prompt";
 

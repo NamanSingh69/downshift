@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isModelId } from "../engine/models";
-import { QUALITIES, TASKS, type WorkloadLine } from "../engine/types";
+import { INFERABLE, QUALITIES, TASKS, type WorkloadLine } from "../engine/types";
 
 // Zod otherwise tests whether it may build code from strings, which our security policy blocks.
 z.config({ jitless: true });
@@ -27,11 +27,6 @@ export const lineSchema = z.object({
   alreadyBatching: z.boolean(),
 }) satisfies z.ZodType<WorkloadLine>;
 
-export const workloadSchema = z.array(lineSchema).min(1).max(MAX_LINES);
-
-/** Fields the AI intake may have guessed. The form marks them until the user edits them. */
-export const INFERABLE = ["modelId", "requestsPerMonth", "inputTokens", "outputTokens", "task", "quality", "prefixShare", "batchShare"] as const;
-export type Inferable = (typeof INFERABLE)[number];
-
-export const draftSchema = lineSchema.extend({ inferred: z.array(z.enum(INFERABLE)).optional() });
+export const draftSchema = lineSchema.extend({ inferred: z.array(z.enum(INFERABLE)).max(INFERABLE.length).optional() });
+export const workloadSchema = z.array(draftSchema).min(1).max(MAX_LINES);
 export type DraftLine = z.infer<typeof draftSchema>;
