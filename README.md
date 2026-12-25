@@ -4,7 +4,7 @@ Downshift tells engineers what their LLM API bill should be. Describe what you r
 
 **Live site:** https://downshift.namsingh419.workers.dev ([a shared report](https://downshift.namsingh419.workers.dev/r/r4r6scNIVZE2))
 **Speed:** PageSpeed Insights on 22 December 2026, phone: performance 100, accessibility 100, best practices 100
-**Demo video:** not recorded yet
+**Demo video:** https://downshift.namsingh419.workers.dev/demo.mp4 (76 seconds, captions, no sound)
 
 | | |
 |---|---|

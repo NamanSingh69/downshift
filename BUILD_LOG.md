@@ -60,7 +60,7 @@ Another AI review of that work found more, fixed from 22:56 on. If the present m
 
 **Hours worked:** About 0.7. One Claude Code session at night, about 03:08 to 04:00, with other work in between.
 
-**Shipped today:** A separate AI helper compared every price and rule with the official pages again. 107 of 109 lines were right and no price had changed. The other two were rules, not prices: we said that Google keeps automatic cache entries for at least 5 minutes, but that promise starts on 12 January 2027, and one cached batch price is rounded by OpenAI. PRICING_SOURCES.md now says so, and it names four more things we assume because the provider publishes nothing. Then three of yesterday's open problems were fixed. A shared report now shows the volumes behind it, as the page had promised. The suggested post on X and the title of a shared link say when the numbers are guesses or our example. On a phone a line says that the table goes on to the side. The undo button is no longer red. Six new tests, 110 in total. No result changed.
+**Shipped today:** A separate AI helper compared every price and rule with the official pages again. 107 of 109 lines were right and no price had changed. The other two were rules, not prices: we said that Google keeps automatic cache entries for at least 5 minutes, but that promise starts on 12 January 2027, and one cached batch price is rounded by OpenAI. PRICING_SOURCES.md now says so, and it names four more things we assume because the provider publishes nothing. Then three of yesterday's open problems were fixed. A shared report now shows the volumes behind it, as the page had promised. The suggested post on X and the title of a shared link say when the numbers are guesses or our example. On a phone a line says that the table goes on to the side. The undo button is no longer red. A 76-second captioned demo video, recorded by a script on the live site, is linked in the README. Six new tests, 110 in total. No result changed.
 
 **Checked:** All 110 tests, and after the release the live site at 390 px and 1200 px wide: the example, a shared report and no errors in the browser.
 
@@ -68,4 +68,4 @@ Another AI review of that work found more, fixed from 22:56 on. If the present m
 
 **Stuck on:** No customer conversation has taken place yet. The preview picture of a shared link still shows a figure without saying when it is a guess, because it is put together from ready-made words. Nobody has made the two real requests to OpenAI that would settle how GPT-6 caches a fixed start with a changing end.
 
-**Tomorrow:** Conversations with people who pay for these APIs, if they can be arranged. Then the demo video, the self-rating and the form.
+**Tomorrow:** Conversations with people who pay for these APIs, if they can be arranged. Then the self-rating and the form.
