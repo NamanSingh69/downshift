@@ -69,3 +69,17 @@ Another AI review of that work found more, fixed from 22:56 on. If the present m
 **Stuck on:** No customer conversation has taken place yet. The preview picture of a shared link still shows a figure without saying when it is a guess, because it is put together from ready-made words. Nobody has made the two real requests to OpenAI that would settle how GPT-6 caches a fixed start with a changing end.
 
 **Tomorrow:** Conversations with people who pay for these APIs, if they can be arranged. Then the self-rating and the form.
+
+## Day 5, evening — 2026-12-26
+
+**Hours worked:** About 0.1. One short Claude Code session, about 22:00 to 22:04.
+
+**Shipped today:** Claude Code read every document once against the code, the part of today's plan that the entry above does not mention. The sums in the unit economics and go-to-market documents are right. Three descriptions were incomplete and are corrected. PROMPTS.md left out the rule of 24 December that marks a volume as a guess when the text gives money or a daily figure. ARCHITECTURE.md did not say that the email limit stores a hash of the email address. The privacy answer in LANDING_COPY.md left out the role, the monthly spend and the form that the browser remembers. Only documents changed, so there was no new release.
+
+**Checked:** Lint, type-check, all 110 tests and the build. The three generated documents (prices, prompt, tests) match the code. The live site serves the same files as this build, and the shared report and the demo video load. The prices were not checked a second time today.
+
+**Learned:** The parts of a document made by a script were all current. The three mistakes were in sentences written by hand.
+
+**Stuck on:** Nothing new. No customer conversation has taken place yet.
+
+**Tomorrow:** Naman's own parts: RETRO.md in his words, the five self-ratings, a decision on the demo video (the captioned one exists) and the form.
