@@ -21,7 +21,7 @@ These quotes and names are invented for the assignment. They are not on the live
 ## FAQ
 
 **Is my data stored?**
-The calculator runs in your browser and nothing is saved until you press "Copy a public link" or leave your email. Then we store the models, volumes and results. We do not store the names you gave your workloads. Your email and company go in a separate table that no public page reads. If you use the text box, Google's Gemini reads that text and may use it to improve its products, so leave out anything secret.
+The calculator runs in your browser, which remembers your form for the next visit. Nothing is saved on our server until you press "Copy a public link" or leave your email. Then we store the models, volumes and results. We do not store the names you gave your workloads. Your email, and your company, role and monthly spend if you give them, go in a separate table that no public page reads. If you use the text box, Google's Gemini reads that text and may use it to improve its products, so leave out anything secret.
 
 **How accurate is this?**
 Prices come from each provider's official page, with the date we checked them. The result depends on your token counts, so treat it as a good estimate, not an invoice. Two things can move it: models that think before answering bill that as output, and private discounts are not included.
