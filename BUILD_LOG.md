@@ -86,4 +86,4 @@ Checks: All 113 tests. The live site at 390 px and 1280 px wide: the text box an
 
 **Stuck on:** No customer conversation has taken place yet.
 
-**Tomorrow:** Nothing more is planned before the deadline tonight, except the self-rating in RETRO.md, notes from any conversation that still happens, and the form.
+**Tomorrow:** Nothing more is planned before the deadline tonight. Section 5 self-rating in RETRO.md is now filled in; remaining items are notes from any conversation that still happens, and submitting the form.

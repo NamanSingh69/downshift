@@ -48,4 +48,8 @@ No test caught it either time, because each test repeated what its author believ
 
 ## 5. Self-rating
 
-Not rated yet. Naman will rate discipline, code quality, design sense, problem-solving and product thinking after day 6.
+- **Discipline: 6/10** — Worked across all 6 days, mostly in short late-night sessions (~4.2 hours of active build sessions plus review). Kept CI green and logged every mistake openly, but let live customer conversations slip to the final day.
+- **Code quality: 8/10** — Clean split between LLM intake (schema-validated with deterministic fallback) and pure-code pricing math, backed by 113 passing tests, lint, and type-check. Docked 2 points because the two worst logic bugs (tier rule and GPT-6 caching) slipped past unit tests that only asserted the author's assumptions.
+- **Design sense: 6/10** — Fast, readable layout (PageSpeed 100 on mobile for performance, accessibility, and best practices) with clear guess/example warnings beside the headline. Docked 4 points because no real user has tested the interface yet and the shared preview image still omits the guess warning.
+- **Problem-solving: 7/10** — Caught the 99%-savings tier bug by inspecting 30 model/task/quality outputs by hand, and moved guess-marking from prompt wording into deterministic post-processing code. Docked 3 points because the GPT-6 caching rule was "fixed" backwards first after reading only half the provider guide, and still needs two live API calls to verify.
+- **Product thinking: 8/10** — Kept Meterline's 20% discount out of the headline to preserve engineer trust, reversed the commitment CTA when it showed "$2.13/month" so it only offers commitment on large, steady bills (and routes non-fitting high-savings teams to a gateway call instead), and flagged assumptions visibly. Docked 2 points for relying on public accounts instead of live buyer interviews.
