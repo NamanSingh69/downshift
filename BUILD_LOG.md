@@ -34,7 +34,7 @@ In the late session Claude Code worked through a separate AI review of every pri
 
 Another AI review of that work found more, fixed from 22:56 on. If the present model is too weak, the app now recommends one that meets the quality as soon as it costs no more than today's bill. Before, it could keep the weak one to save two dollars. A shared report shows the day it was made, and if the rules have changed since, it no longer shows today's assumptions beside old numbers. For code and agent work the page names the benchmark it really ranks by. 99 tests in total.
 
-**Checked:** On 23 December at 15:32 the text box was tested again on the live site. It answered in 2.7 seconds with two workloads.
+Checks: On 23 December at 15:32 the text box was tested again on the live site. It answered in 2.7 seconds with two workloads.
 
 **Learned:** The size of the bill has to be checked twice. On one example a $6,000 bill is large enough to commit to, but after our advice it is $93, and a buyer who had committed first would be stuck with the difference.
 
@@ -48,7 +48,7 @@ Another AI review of that work found more, fixed from 22:56 on. If the present m
 
 **Shipped today:** Claude Code went through the live site as a first-time buyer, at 390 px and 1440 px wide, from the form to the shared report, and fixed the worst problem. The results said "You pay now $6,450" and "You could save $76,097 a year" after a three-sentence description, although 13 of the 16 values that can be a guess were our guesses, one of them a model the buyer had never named. The untouched example was presented as the visitor's own bill in the same way. Now a note directly under the headline counts and names the guessed values, or says that this is our example. The shared report says it too, and the form marks the example until a value is changed. Five new tests, 104 in total. No price or rule changed.
 
-**Checked:** After the release the whole path was walked again on the live site at both widths, with the real text box. In the first seconds after the release one visit still got the old page without its styles. Shortly afterwards eight requests in a row and a second walk got the new version.
+Checks: After the release the whole path was walked again on the live site at both widths, with the real text box. In the first seconds after the release one visit still got the old page without its styles. Shortly afterwards eight requests in a row and a second walk got the new version.
 
 **Learned:** The guesses were marked in the form, but the headline is what people read, copy and share. A warning has to stand next to the number it is about.
 
@@ -58,28 +58,32 @@ Another AI review of that work found more, fixed from 22:56 on. If the present m
 
 ## Day 5 — 2026-12-26
 
-**Hours worked:** About 0.7. One Claude Code session at night, about 03:08 to 04:00, with other work in between.
+**Hours worked:** About 0.8, in two Claude Code sessions: about 03:08 to 04:00, with other work in between, and about 22:00 to 22:04.
 
 **Shipped today:** A separate AI helper compared every price and rule with the official pages again. 107 of 109 lines were right and no price had changed. The other two were rules, not prices: we said that Google keeps automatic cache entries for at least 5 minutes, but that promise starts on 12 January 2027, and one cached batch price is rounded by OpenAI. PRICING_SOURCES.md now says so, and it names four more things we assume because the provider publishes nothing. Then three of yesterday's open problems were fixed. A shared report now shows the volumes behind it, as the page had promised. The suggested post on X and the title of a shared link say when the numbers are guesses or our example. On a phone a line says that the table goes on to the side. The undo button is no longer red. A 76-second captioned demo video, recorded by a script on the live site, is linked in the README. Six new tests, 110 in total. No result changed.
 
-**Checked:** All 110 tests, and after the release the live site at 390 px and 1200 px wide: the example, a shared report and no errors in the browser.
+Checks: All 110 tests, and after the release the live site at 390 px and 1200 px wide: the example, a shared report and no errors in the browser.
 
-**Learned:** A price list has two kinds of lines: what the provider publishes and what we assume where it publishes nothing. The second kind was the one that was missing or wrong.
+In the evening: Claude Code read every document once against the code, which was the open part of the plan for today. The sums in the unit economics and go-to-market documents are right. Three descriptions were incomplete and are corrected. PROMPTS.md left out the rule of 24 December that marks a volume as a guess when the text gives money or a daily figure. ARCHITECTURE.md did not say that the email limit stores a hash of the email address. The privacy answer in LANDING_COPY.md left out the role, the monthly spend and the form that the browser remembers. Only documents changed, so there was no new release.
+
+Checks in the evening: Lint, type-check, all 110 tests and the build. The three generated documents (prices, prompt, tests) match the code. The live site serves the same files as this build, and the shared report and the demo video load. The prices were not checked a second time today.
+
+**Learned:** A price list has two kinds of lines: what the provider publishes and what we assume where it publishes nothing. The second kind was the one that was missing or wrong. In the evening: the parts of a document made by a script were all current. The three mistakes were in sentences written by hand.
 
 **Stuck on:** No customer conversation has taken place yet. The preview picture of a shared link still shows a figure without saying when it is a guess, because it is put together from ready-made words. Nobody has made the two real requests to OpenAI that would settle how GPT-6 caches a fixed start with a changing end.
 
-**Tomorrow:** Conversations with people who pay for these APIs, if they can be arranged. Then the self-rating and the form.
-
-## Day 5, evening — 2026-12-26
-
-**Hours worked:** About 0.1. One short Claude Code session, about 22:00 to 22:04.
-
-**Shipped today:** Claude Code read every document once against the code, the part of today's plan that the entry above does not mention. The sums in the unit economics and go-to-market documents are right. Three descriptions were incomplete and are corrected. PROMPTS.md left out the rule of 24 December that marks a volume as a guess when the text gives money or a daily figure. ARCHITECTURE.md did not say that the email limit stores a hash of the email address. The privacy answer in LANDING_COPY.md left out the role, the monthly spend and the form that the browser remembers. Only documents changed, so there was no new release.
-
-**Checked:** Lint, type-check, all 110 tests and the build. The three generated documents (prices, prompt, tests) match the code. The live site serves the same files as this build, and the shared report and the demo video load. The prices were not checked a second time today.
-
-**Learned:** The parts of a document made by a script were all current. The three mistakes were in sentences written by hand.
-
-**Stuck on:** Nothing new. No customer conversation has taken place yet.
-
 **Tomorrow:** Naman's own parts: RETRO.md in his words, the five self-ratings, a decision on the demo video (the captioned one exists) and the form.
+
+## Day 6 — 2026-12-27
+
+**Hours worked:** About 0.5 so far, one Claude Code session in the evening, about 19:15 to 19:45.
+
+**Shipped today:** Claude Code read the brief again and compared it with the live site, line by line. One rule was only half met: for a saving over $1,000 a month the brief wants Meterline shown prominently, but a visitor whose bill is too uneven for the 20% discount saw only a small tick box. They now see a box about Meterline's routing gateway, which also says why there is no discount. Three new tests, 113 in total. The README now says openly that the live site sends no email, because that needs an own domain. This log now has one entry per day in the format of the brief: the second entry for day 5 was joined with the first, and the "Checked" lines are now part of "Shipped today". Their content did not change.
+
+Checks: All 113 tests. The live site at 390 px and 1280 px wide: the text box answered with two workloads, the form survived a reload, and there were no errors in the browser. Lighthouse with phone settings, run on this computer: 100 for performance, accessibility and best practices.
+
+**Learned:** Tests and reviews compared the app with our own documents. This fault only showed when the app was held against the text of the brief again.
+
+**Stuck on:** No customer conversation has taken place yet.
+
+**Tomorrow:** Nothing more is planned before the deadline tonight, except the self-rating in RETRO.md, notes from any conversation that still happens, and the form.
