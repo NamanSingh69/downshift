@@ -53,6 +53,28 @@ describe("results page", () => {
   });
 });
 
+describe("Meterline on a large saving", () => {
+  const save = (over: Partial<DraftLine>): string => {
+    const lines = exampleLines().map((l) => ({ ...l, ...over }));
+    return renderToStaticMarkup(createElement(Save, { report: analyse(lines), lines }));
+  };
+  it("offers the gateway, not the discount, when the saving is over $1,000 but the bill is mostly work that can wait", () => {
+    const html = save({ requestsPerMonth: 400_000, batchShare: 0.9 });
+    expect(html).toMatch(/Talk to Meterline/);
+    expect(html).toMatch(/sends each request to the cheapest model that can handle it/);
+    expect(html).toMatch(/do not offer you its 20% discount/);
+    expect(html).not.toMatch(/a month anyway/);
+  });
+  it("shows no such box below $1,000", () => {
+    expect(save({ requestsPerMonth: 40_000, batchShare: 0.9 })).not.toMatch(/Talk to Meterline/);
+  });
+  it("shows only the discount box on a large, steady bill", () => {
+    const html = save({ requestsPerMonth: 400_000, batchShare: 0 });
+    expect(html.match(/Talk to Meterline/g)).toHaveLength(1);
+    expect(html).toMatch(/a month anyway/);
+  });
+});
+
 describe("numbers that are not the visitor's own", () => {
   const draft = (over: Partial<DraftLine>): DraftLine => ({ ...(exampleLines()[0] as DraftLine), ...over });
   const results = (lines: DraftLine[], voice: "you" | "they" = "you"): string => renderToStaticMarkup(createElement(Results, { report: analyse(lines), voice }));

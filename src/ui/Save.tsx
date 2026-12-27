@@ -3,7 +3,7 @@ import { COMMITMENT_DISCOUNT, commitmentOffer } from "../engine/cost";
 import type { Report } from "../engine/types";
 import { SPEND_BANDS, leadResponse, reportCreated, type LeadRequest } from "../shared/api";
 import type { DraftLine } from "../shared/schema";
-import { EFFICIENT_BELOW } from "../shared/thresholds";
+import { EFFICIENT_BELOW, LARGE_FROM } from "../shared/thresholds";
 import { call } from "./api";
 import { usd } from "./labels";
 import { postText } from "./post";
@@ -77,6 +77,13 @@ export function Save({ report, lines }: { report: Report; lines: DraftLine[] }) 
           <h3>Can't switch models? Save {usd(offer.instead)} a month anyway</h3>
           <p>Meterline sells committed API capacity at a flat 20% below list price, for the models you already run. {offer.extra !== null ? <>If you do make the changes above, the same 20% takes another {usd(offer.extra)} a month off.</> : <>If you do make the changes above, do not commit: what is left of the bill is too small or too uneven.</>} None of this is in the numbers at the top.</p>
           <p>It pays off only while you use more than {Math.round((1 - COMMITMENT_DISCOUNT) * 100)}% of what you commit to. Below that, list price is cheaper.</p>
+          <a className="button" href={`#${id}-save`} onClick={() => setWantsCall(true)}>Talk to Meterline</a>
+        </aside>
+      )}
+      {offer.instead === null && report.monthlySavings > LARGE_FROM && (
+        <aside className="card meterline">
+          <h3>Want help saving this {usd(report.monthlySavings)} a month?</h3>
+          <p>Meterline also runs a gateway that sends each request to the cheapest model that can handle it. We do not offer you its {Math.round(COMMITMENT_DISCOUNT * 100)}% discount for committed capacity here, because this bill is too small or too uneven for it.</p>
           <a className="button" href={`#${id}-save`} onClick={() => setWantsCall(true)}>Talk to Meterline</a>
         </aside>
       )}

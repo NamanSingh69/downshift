@@ -1,6 +1,6 @@
 # Tests
 
-110 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
+113 automated tests. Run them all with `npm test`, or one file with `npx vitest run tests/cost.test.ts`. They need no network, no key and no Cloudflare account: the server tests use an in-memory SQLite database with the real migration, and every call to Gemini or Resend is faked.
 
 `npm run ci` runs lint, type-check, tests and the build, the same as the GitHub workflow.
 
@@ -132,6 +132,9 @@ What the page says for a given report.
 - results page: names the benchmark it really ranks by
 - results page: does not call a price that starts in January what you pay now
 - results page: warns that GPT-4o mini is about to be shut down
+- Meterline on a large saving: offers the gateway, not the discount, when the saving is over $1,000 but the bill is mostly work that can wait
+- Meterline on a large saving: shows no such box below $1,000
+- Meterline on a large saving: shows only the discount box on a large, steady bill
 - numbers that are not the visitor's own: says beside the headline that the untouched example is not the visitor's bill
 - numbers that are not the visitor's own: counts and names our guesses beside the headline, for the visitor and in a shared report
 - numbers that are not the visitor's own: adds nothing when every value is the visitor's own

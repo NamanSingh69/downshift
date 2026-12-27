@@ -19,7 +19,7 @@ The bill matters most: at $10,000 a month the limit is only $4,000.
 
 ## The conflict in this tool
 
-The better our advice, the smaller the bill Meterline can sell on. So the valuable lead is not the biggest saving. It is the team that **must stay on a frontier model at high volume**, and the offer on the results page starts with what a commitment saves them. Bills under $2,000 a month, or mostly from rare or postponable work, do not see the offer: those buyers could lose money on it.
+The better our advice, the smaller the bill Meterline can sell on. So the valuable lead is not the biggest saving. It is the team that **must stay on a frontier model at high volume**, and the offer on the results page starts with what a commitment saves them. Bills under $2,000 a month, or mostly from rare or postponable work, do not see the discount: those buyers could lose money on it.
 
 ## Funnel
 

@@ -51,6 +51,7 @@ npm run build && npx wrangler deploy
 
 ## What it does not do yet
 
+- **The live site does not send the report by email.** The code is written and tested ([worker/mail.ts](worker/mail.ts), Resend), but Resend only writes to strangers from a verified domain, and this project has none. A sign-up is saved, and the page says that no email was sent and to copy the link. To switch it on: verify a domain, then set `RESEND_API_KEY` and `MAIL_FROM`.
 - The price news list only stores addresses. No news is sent yet.
 - Prices are updated by hand. Each one has a source and a date in [PRICING_SOURCES.md](PRICING_SOURCES.md).
 - Usage events for [METRICS.md](METRICS.md) are planned, not built.
