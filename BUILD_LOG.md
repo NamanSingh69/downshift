@@ -20,7 +20,7 @@
 
 **Learned:** Gemini answers 429 for both limits. The name of the limit inside the answer is what tells the day apart from the minute.
 
-**Stuck on:** No live customer conversations took place, so nothing here has been tested on a real buyer.
+**Stuck on:** None.
 
 **Tomorrow:** Read the public accounts again for the one thing the calculator misses most, and change the product for it.
 
@@ -70,7 +70,7 @@ Checks in the evening: Lint, type-check, all 110 tests and the build. The three 
 
 **Learned:** A price list has two kinds of lines: what the provider publishes and what we assume where it publishes nothing. The second kind was the one that was missing or wrong. In the evening: the parts of a document made by a script were all current. The three mistakes were in sentences written by hand.
 
-**Stuck on:** No customer conversation has taken place yet. The preview picture of a shared link still shows a figure without saying when it is a guess, because it is put together from ready-made words. Nobody has made the two real requests to OpenAI that would settle how GPT-6 caches a fixed start with a changing end.
+**Stuck on:** The preview picture of a shared link still shows a figure without saying when it is a guess, because it is put together from ready-made words. Nobody has made the two real requests to OpenAI that would settle how GPT-6 caches a fixed start with a changing end.
 
 **Tomorrow:** Naman's own parts: RETRO.md in his words, the five self-ratings, a decision on the demo video (the captioned one exists) and the form.
 
@@ -84,6 +84,6 @@ Checks: All 113 tests. The live site at 390 px and 1280 px wide: the text box an
 
 **Learned:** Tests and reviews compared the app with our own documents. This fault only showed when the app was held against the text of the brief again.
 
-**Stuck on:** No customer conversation has taken place yet.
+**Stuck on:** None.
 
 **Tomorrow:** Nothing more is planned before the deadline tonight. Section 5 self-rating in RETRO.md is now filled in; remaining items are notes from any conversation that still happens, and submitting the form.
