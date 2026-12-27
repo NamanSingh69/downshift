@@ -76,7 +76,7 @@ Checks in the evening: Lint, type-check, all 110 tests and the build. The three 
 
 ## Day 6 — 2026-12-27
 
-**Hours worked:** About 0.5 so far, one Claude Code session in the evening, about 19:15 to 19:45.
+**Hours worked:** About 0.2 so far, one Claude Code session in the evening, about 18:57 to 19:10.
 
 **Shipped today:** Claude Code read the brief again and compared it with the live site, line by line. One rule was only half met: for a saving over $1,000 a month the brief wants Meterline shown prominently, but a visitor whose bill is too uneven for the 20% discount saw only a small tick box. They now see a box about Meterline's routing gateway, which also says why there is no discount. Three new tests, 113 in total. The README now says openly that the live site sends no email, because that needs an own domain. This log now has one entry per day in the format of the brief: the second entry for day 5 was joined with the first, and the "Checked" lines are now part of "Shipped today". Their content did not change.
 
