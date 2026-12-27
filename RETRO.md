@@ -6,7 +6,7 @@ Claude Code drafted sections 1 to 4 from the commits, tests and review notes, on
 
 People who chose "must stay frontier" for questions over documents were offered a very small model: $15 a month instead of $2,560. All tests were green, because they checked the arithmetic, and the arithmetic was right.
 
-It showed up only when Claude Code printed the recommendation for 30 combinations of model, task and quality, and read them one by one. A saving of more than 99% for someone who had asked for frontier quality could not be right.
+It showed up only when Claude Code printed the recommendation for 30 combinations of model, task and quality. Naman and Claude Code both found it in those results. A saving of more than 99% for someone who had asked for frontier quality could not be right.
 
 The first suspect was the price table. A price per thousand tokens stored as a price per million would give exactly this kind of result. The prices matched the provider's page, so that was not it.
 
@@ -36,7 +36,7 @@ A second input, "We use OpenAI for our app and the bill is too high", came back 
 
 ## 4. How AI coding tools were used
 
-Claude Code, running Opus 5.6, wrote most of the code, the tests and the first drafts of these documents, this one included. Smaller Sonnet helpers read the price and benchmark pages. A separate Opus reviewer, which had not written the code, was told to look for faults and found 12. The app itself uses Gemini 3.5 Flash-Lite, and only to read the description.
+Claude Code, running Opus 5.6, wrote most of the code, the tests and the first drafts of these documents, this one included. Naman also used Gemini. Smaller Sonnet helpers read the price and benchmark pages. A separate Opus reviewer, which had not written the code, was told to look for faults and found 12. The app itself uses Gemini 3.5 Flash-Lite, and only to read the description.
 
 They were not trusted with three things. Prices were checked again by a script against the official pages, because a model can remember an old price with full confidence. The money calculation contains no AI at all. Customer evidence comes from linked public accounts, labelled as such, not from live interviews.
 
@@ -51,5 +51,5 @@ No test caught it either time, because each test repeated what its author believ
 - **Discipline: 6/10** — Worked across all 6 days, mostly in short late-night sessions (~4.2 hours of active build sessions plus review). Kept CI green and logged every mistake openly, but let live customer conversations slip to the final day.
 - **Code quality: 8/10** — Clean split between LLM intake (schema-validated with deterministic fallback) and pure-code pricing math, backed by 113 passing tests, lint, and type-check. Docked 2 points because the two worst logic bugs (tier rule and GPT-6 caching) slipped past unit tests that only asserted the author's assumptions.
 - **Design sense: 6/10** — Fast, readable layout (PageSpeed 100 on mobile for performance, accessibility, and best practices) with clear guess/example warnings beside the headline. Docked 4 points because no real user has tested the interface yet and the shared preview image still omits the guess warning.
-- **Problem-solving: 7/10** — Docked 3 points because the GPT-6 caching rule was "fixed" backwards first after reading only half the provider guide, and still needs two live API calls to verify.
+- **Problem-solving: 7/10** — Caught the 99%-savings tier bug together with Claude Code in 30 model/task/quality outputs, and moved guess-marking from prompt wording into deterministic post-processing code. Docked 3 points because the GPT-6 caching rule was "fixed" backwards first after reading only half the provider guide, and still needs two live API calls to verify.
 - **Product thinking: 8/10** — Kept Meterline's 20% discount out of the headline to preserve engineer trust, reversed the commitment CTA when it showed "$2.13/month" so it only offers commitment on large, steady bills (and routes non-fitting high-savings teams to a gateway call instead), and flagged assumptions visibly. Docked 2 points for relying on public accounts instead of live buyer interviews.
